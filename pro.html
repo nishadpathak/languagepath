@@ -55,6 +55,47 @@
   .pk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.pk b{display:block}.pk .buy{padding:8px;font-size:14px;margin-top:8px}
   input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-family:monospace;font-size:13px}
   .key{word-break:break-all;font-family:monospace;font-size:12px;background:var(--panel2);padding:10px;border-radius:8px}
+  .pro-intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:8px 0 30px;border-bottom:1px solid var(--line)}
+  .pro-kicker{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.13em}
+  .pro-kicker span,.pro-art-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor}
+  .pro-story h1{font-size:clamp(32px,5.1vw,51px);line-height:1.04;letter-spacing:-.043em}
+  .pro-story h1 em{color:var(--accent);font-style:normal}
+  .pro-story .lead{margin:12px 0 15px}
+  .pro-art{max-width:430px;border-radius:22px;padding:14px 16px 16px;background:radial-gradient(ellipse at top right,#254f71,transparent 74%),#10283e;color:#f1fbff;border:1px solid #3d697d}
+  .pro-art-top{display:flex;gap:7px;align-items:center;font-size:9px;font-weight:750;letter-spacing:.10em;color:#a8decf}
+  .pro-art-top span:last-child{margin-left:auto;color:#cae1f3}
+  .pro-chips{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}
+  .pro-chips span{font-size:17px;padding:3px 10px;border-radius:8px;background:#24445e;border:1px solid #54758b}
+  .pro-art-answer{display:flex;gap:10px;align-items:center;border-top:1px solid #496b7d;padding-top:8px;line-height:1.36}
+  .pro-art-answer b,.pro-art-answer small{display:block}
+  .pro-art-answer small{color:#c7e0ea;font-size:12px}
+  .pro-art-check{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#10283e;background:#a8ecd7;font-weight:900}
+  .pro-benefits{display:flex;flex-wrap:wrap;gap:5px 14px;padding:0;list-style:none;margin:12px 0 0}
+  .pro-benefits li{margin:0;font-size:13px}
+  .pro-benefits li::before{content:"✓ ";color:var(--accent);font-weight:800}
+  .pro-purchase{min-width:0;padding:19px;border:1px solid var(--line);border-radius:23px;background:var(--panel);box-shadow:0 12px 34px #0002}
+  .pro-options{margin:0;padding:0;border:0;position:relative;min-width:0}
+  .pro-options legend{padding:0;font-size:21px;font-weight:800;line-height:1.25}
+  .pro-options-intro,.pro-math,.pro-reassure{margin:5px 0 10px;color:var(--muted);font-size:13px;line-height:1.4}
+  .pro-radio{position:absolute;inline-size:1px;block-size:1px;opacity:0}
+  .pro-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:9px 11px 9px 37px;position:relative;cursor:pointer;min-height:57px;margin:0 0 8px}
+  .pro-choice::before{content:"";position:absolute;left:12px;top:50%;width:14px;height:14px;border:2px solid var(--muted);border-radius:50%;transform:translateY(-50%)}
+  .pro-radio:checked + .pro-choice{border-color:var(--accent);background:var(--panel2)}
+  .pro-radio:checked + .pro-choice::before{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--panel2)}
+  .pro-radio:focus-visible + .pro-choice,.pro-intro a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .pro-choice-text,.pro-choice-price{display:grid;line-height:1.31}
+  .pro-choice-price{text-align:right;justify-items:end}
+  .pro-choice-text span,.pro-choice-price small{font-size:12px;color:var(--muted);font-weight:500}
+  .pro-choice-price b{font-size:19px}
+  .pro-save{font-size:10px;font-weight:800;background:var(--accent);color:var(--onAccent);border-radius:999px;padding:2px 7px;margin-bottom:2px}
+  .pro-actions a{display:none}
+  .pro-radio-year:checked ~ .pro-actions .pro-annual-cta,.pro-radio-month:checked ~ .pro-actions .pro-monthly-cta{display:block}
+  .pro-actions .buy{min-height:48px;padding:12px 8px;line-height:1.4}
+  .pro-reassure{text-align:center;margin:10px 0 4px}
+  .pro-secondary{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 18px;font-size:13px}
+  .pro-secondary a{display:inline-flex;align-items:center;min-height:44px}
+  @media(max-width:680px){main{padding-top:19px}.pro-intro{grid-template-columns:1fr;gap:15px;padding-top:0}.pro-story h1{font-size:clamp(30px,8vw,43px)}.pro-story .lead{font-size:15px;margin:9px 0 10px}.pro-art{padding:11px 12px}.pro-purchase{padding:14px}.pro-benefits{margin-top:8px}.pro-options-intro{margin-bottom:8px}}
+  @media(max-width:350px){.pro-choice{padding-inline-end:7px;gap:4px}.pro-choice-price b{font-size:16px}.pro-choice-text span,.pro-choice-price small{font-size:11px}}
 </style>
 <script>(function(){try{var t=localStorage.getItem("theme")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 
@@ -64,13 +105,44 @@
 <script>(function(){try{if(document.documentElement.getAttribute("data-theme")==="light"){document.querySelector(".lp-htop .logo").src="/logo-header.png";document.getElementById("themeBtn").textContent="🌙";}}catch(e){}})();</script>
 <main>
 
-<h1>LanguagePath Pro</h1>
-<p class="lead">Every lesson on LanguagePath stays free. Pro is for people who use it every day and want a calmer, offline-ready version — and it keeps the site running.</p>
-<div class="tiers">
- <div class="tier"><h3>Free</h3><div class="price">$0</div><ul><li>All 69 languages and every lesson</li><li>Travel phrase pages for 8 cities</li><li>10 AI practice turns a day</li><li>JSON progress backup</li></ul><a class="buy" href="/" style="background:var(--panel2);color:var(--txt)">Keep learning free</a></div>
- <div class="tier hl"><h3>Pro <span class="tag">Best value yearly</span></h3><div class="price">$4.99<small> / month</small></div><div style="color:var(--muted);font-size:14px">or <b>$29 / year</b> (save 52%)</div><ul><li><b>No ads</b>, anywhere on the site</li><li><b>Download the course</b> for offline study</li><li><b>100 AI practice turns</b> a day</li><li><b>Progress export</b> to CSV</li><li>No account — you get a licence key</li></ul>
-  <a class="buy" data-sku="pro_yearly" href="https://buy.stripe.com/4gM9AM1hKeRT0Jy2r0fYY0f">Go Pro — $29 / year</a><div style="height:8px"></div><a class="buy" data-sku="pro_monthly" href="https://buy.stripe.com/6oU00c5y0cJL2RG6HgfYY0e" style="background:var(--panel2);color:var(--txt)">$4.99 monthly</a></div>
-</div>
+<section class="pro-intro" aria-labelledby="pro-title">
+  <div class="pro-story">
+    <p class="pro-kicker"><span aria-hidden="true"></span> LANGUAGEPATH PRO</p>
+    <h1 id="pro-title">Build real sentences.<br><em>Take practice further.</em></h1>
+    <p class="lead">Every lesson stays free. Pro gives you more room to practise, without ads and with your course available offline.</p>
+    <div class="pro-art" aria-hidden="true">
+      <div class="pro-art-top"><span class="pro-art-dot"></span> THE LANGUAGEPATH METHOD <span>01 / PRACTICE</span></div>
+      <div class="pro-chips"><span lang="zh-Hans">我</span><span lang="zh-Hans">想要</span><span lang="zh-Hans">一杯茶</span></div>
+      <div class="pro-art-answer"><span class="pro-art-check">✓</span><div><b lang="zh-Hans">我想要一杯茶。</b><small>I’d like a cup of tea.</small></div></div>
+    </div>
+    <ul class="pro-benefits" aria-label="Pro benefits">
+      <li>Ad-free learning</li><li>Course download</li><li>100 AI practice turns a day</li><li>CSV progress export</li>
+    </ul>
+  </div>
+  <div class="pro-purchase">
+    <fieldset class="pro-options">
+      <legend>Choose your plan</legend>
+      <p class="pro-options-intro">Same Pro features either way. Prices in USD.</p>
+      <input class="pro-radio pro-radio-year" type="radio" id="pro-yearly" name="pro-plan" value="yearly" checked>
+      <label class="pro-choice pro-choice-year" for="pro-yearly">
+        <span class="pro-choice-text"><strong>Annual</strong><span>Billed once a year</span></span>
+        <span class="pro-choice-price"><span class="pro-save">Save 52%</span><b>$29<small> / year</small></b></span>
+      </label>
+      <input class="pro-radio pro-radio-month" type="radio" id="pro-monthly" name="pro-plan" value="monthly">
+      <label class="pro-choice pro-choice-month" for="pro-monthly">
+        <span class="pro-choice-text"><strong>Monthly</strong><span>Billed every month</span></span>
+        <span class="pro-choice-price"><b>$4.99<small> / month</small></b></span>
+      </label>
+      <p class="pro-math">Annual is $29 billed upfront, about $2.42/month. Savings are compared with 12 monthly payments ($59.88).</p>
+      <div class="pro-actions">
+        <a class="buy pro-annual-cta" data-sku="pro_yearly" href="https://buy.stripe.com/4gM9AM1hKeRT0Jy2r0fYY0f">Continue with annual · $29/year</a>
+        <a class="buy pro-monthly-cta" data-sku="pro_monthly" href="https://buy.stripe.com/6oU00c5y0cJL2RG6HgfYY0e">Continue with monthly · $4.99/month</a>
+      </div>
+    </fieldset>
+    <p class="pro-reassure">Subscriptions renew until cancelled. <a href="/pro-faq.html">Cancellation and billing FAQ</a></p>
+    <div class="pro-secondary"><a href="/">Keep learning free</a><a href="/pro-restore.html">Restore purchase</a></div>
+  </div>
+</section>
 <h2 id="packs">Travel Phrase Packs (PDF)</h2>
 <p>Print-ready, 10-page pocket guides built from our city lessons: the lifelines, taxi phrases, pocket phrases by situation, real dialogues, pronunciation and etiquette — with a page for your own notes. One-time purchase, yours to keep.</p>
 <div class="tier hl" style="margin:12px 0"><h3>All 8 cities bundle</h3><div class="price">$19 <small>one-time · save $53</small></div><a class="buy" data-sku="pack_bundle" href="https://buy.stripe.com/cNibIUgcEaBDboc8PofYY0g" style="max-width:320px">Get all 8 PDFs — $19</a></div>
