@@ -46,6 +46,10 @@ for (const u of urls) {
   if (!parts.length) continue;
   const [lang, seg] = parts;
   if (SPECIAL.has(lang)) continue;
+  if (lang === "teach-english-abroad.html") {
+    if (parts.length !== 1 || !fs.existsSync(path.join(root, "dist", lang))) errs.push("missing teaching guide: " + u);
+    continue;
+  }
   if (lang === "business-travel-kit" && parts.length === 1) { if (!require("fs").existsSync(require("path").join(__dirname, "..", "dist", "business-travel-kit", "index.html"))) errs.push("missing kit page"); continue; }
   if (lang === "learn-english") { if (parts.length > 2 || !require("fs").existsSync(require("path").join(__dirname, "..", "dist", ...parts, "index.html"))) errs.push("missing learn-english page: " + u); continue; }
   if (lang === "events") { // static trade-show pages: must exist in dist as /events/visiting/<slug>/index.html

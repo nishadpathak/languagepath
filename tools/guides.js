@@ -160,6 +160,11 @@ function buildGuides(data) {
       if (travelLessons.length) s.push(`<h2>Situations to practise before you go</h2>${travelLessons.map(L => lessonHTML(L, name, 5)).join("\n")}`);
       const dl = (p.dialogues || []).filter((d, i) => i % 2 === ci).filter(d => take(c.lang, "dlg", d.id || d.title));
       if (dl.length) s.push(`<h2>Example dialogue</h2>${dl.slice(0, 2).map(dialogueHTML).join("")}`);
+      if (key === "spain/madrid") {
+        s.push('<h2>Practise at a Madrid market</h2><p>Take turns as shopper and stallholder. Change the price and the product on each round.</p><p><b>Shopper:</b> <span lang="es">¿Cuánto cuesta el queso?</span> (How much is the cheese?)<br><b>Stallholder:</b> <span lang="es">Cuesta seis euros.</span> (It costs six euros.)<br><b>Shopper:</b> <span lang="es">¿Puedo probar un poco?</span> (Can I try a little?)</p>');
+        s.push(renderContextualAffiliate("/travel/" + key, "madrid_market_activity"));
+      }
+      if (key === "portugal/lisbon") s.push(renderContextualAffiliate("/travel/" + key, "lisbon_hotel"));
       const cul = (p.culture || []).filter((x, i) => i % 2 === ci && take(c.lang, "cul", x.title));
       if (cul.length) s.push(`<h2>${esc(name)} etiquette that helps in ${esc(city.name)}</h2>${cultureHTML(cul)}`);
       if (contextual) s.push(contextual);
@@ -214,6 +219,11 @@ function buildGuides(data) {
     const trip = (data.trip || {})[code];
     if (trip) { const where = trip[0] === trip[1] ? trip[0] : trip[1] + ", " + trip[0]; /* the app shell already shows the #tpHome trip card on language homes: text only here, no second card */ s.push(`<p>If you are learning ${esc(name)} for a visit to ${esc(where)}, the phrases above are the ones you will use first on the ground.${trav ? ` Our <a href="/travel/${trav.slug}/${trav.cities[0].slug}">${esc(trav.cities[0].name)} phrasebook</a> collects the travel situations in one place.` : ""}</p>`); }
     if (dlgs.length) s.push(`<h2>Example dialogues</h2>${dlgs.slice(0, 3).map(dialogueHTML).join("")}`);
+    if (code === "spanish") {
+      s.push('<h2>Try a short shop dialogue</h2><p><b>Customer:</b> <span lang="es">Buenos días. ¿Cuánto cuesta esto?</span> (Good morning. How much is this?)<br><b>Shopkeeper:</b> <span lang="es">Son ocho euros.</span> (It’s eight euros.)<br><b>Customer:</b> <span lang="es">Gracias. ¿Puedo pagar con tarjeta?</span> (Thanks. Can I pay by card?)</p><p>Practise both roles, then change the price and switch the payment method. <a href="/spanish/dialog">Try another dialogue in LanguagePath</a>.</p>');
+      s.push(renderContextualAffiliate("/spanish", "spanish_tutor"));
+      s.push(renderContextualAffiliate("/spanish", "spanish_live_class"));
+    }
     const contextual = renderContextualAffiliate("/" + code);
     if (contextual) s.push(contextual);
     out["/" + code] = { kind: "language", html: article("/" + code, "language", `Learning ${name}: a practical guide`, s.join("\n")) };

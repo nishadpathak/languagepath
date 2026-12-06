@@ -71,6 +71,7 @@ function tagForeign(html, tts) { const l = String(tts || "").split("-")[0];
 const NAME_FALLBACK = "Alex";
 const fixNames = s => String(s || "").split("__NAME__").join(NAME_FALLBACK);
 const { buildGuides } = require("./guides.js");
+const { render: contextualOffer } = require("./contextual-affiliates.js");
 const { score, textOf } = require("./content-quality.js");
 const escAttr = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const escText = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -118,6 +119,12 @@ function build(route, m) {
     }
   })(root, dist);
 
+  const teachingGuide = path.join(dist, "teach-english-abroad.html");
+  const teachingHTML = fs.readFileSync(teachingGuide, "utf8");
+  const teachingSlot = "<!--LP_TEACH_ABROAD_AFFILIATE-->";
+  if (teachingHTML.split(teachingSlot).length !== 2) throw Error("Missing or repeated teaching guide affiliate slot");
+  fs.writeFileSync(teachingGuide, teachingHTML.replace(teachingSlot, () => contextualOffer("/teach-english-abroad.html", "teach_abroad_tefl")));
+
   prepAssets();
   const srv = await serve(); const base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox", "--disable-gpu"] });
@@ -132,12 +139,18 @@ function build(route, m) {
       try {
         await page.goto(base + route, { waitUntil: "networkidle0", timeout: 30000 });
         await new Promise(r => setTimeout(r, 150));
-        const m = await page.evaluate(() => {
+        const m = await page.evaluate(useMadridGuideTransfer => {
           const act = document.querySelector("section.view.active");
           const view = act ? act.id.replace(/^view-/, "") : "home";
           try { if (act && window.lpTagForeign) window.lpTagForeign(act); } catch (e) {}
           const clone = act ? act.cloneNode(true) : null;
           if (clone) clone.querySelectorAll("script,iframe,ins.adsbygoogle").forEach(n => n.remove());
+          // The activated Madrid article owns its airport-transfer placement.
+          if (clone && useMadridGuideTransfer) {
+            clone.querySelectorAll("a[onclick]").forEach(n => {
+              if (n.getAttribute("onclick") === "tpClick('transfers','travel_spain_madrid')") n.remove();
+            });
+          }
           return {
             title: document.title,
             desc: (document.querySelector('meta[name="description"]') || {}).content || "",
@@ -149,7 +162,7 @@ function build(route, m) {
             tts: (typeof PACKS !== "undefined" && typeof activeLang !== "undefined" && PACKS[activeLang]) ? PACKS[activeLang].tts : "",
             langName: (typeof PACKS !== "undefined" && typeof activeLang !== "undefined" && PACKS[activeLang]) ? PACKS[activeLang].name : ""
           };
-        });
+        }, route === "/travel/spain/madrid" && Boolean(contextualOffer(route)));
         report.push({ route, ...m });
       } catch (e) { report.push({ route, error: String(e).slice(0, 200) }); }
     }
