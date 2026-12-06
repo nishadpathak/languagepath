@@ -3938,7 +3938,7 @@ const TP_MARKER="736890";
 const TP_PROGRAMS={
   // every link below was checked to 302 to the partner with marker 736890 in its sub-id (2026-10-15)
   flights:   {label:"✈️ Find flights",      link:TRAVEL_CTA.flights /* Kiwi.com */},
-  hotels:    {label:"🏨 Find a hotel",      link:"https://kkday.tpk.ro/OwAxlYCe" /* KKday (also sells hotels); short link is a fixed redirect to kkday.com, so no hotel path — sub_id gets a _hotels suffix */},
+  hotels:    {label:"🏨 Find a hotel",      link:"" /* Use only route-specific, verified hotel offers. KKday remains tours only. */},
   tours:     {label:"🎟️ Tours & tickets",   link:"https://kkday.tpk.ro/OwAxlYCe" /* KKday */},
   audiotours:{label:"🎧 Audio tours",       link:"https://wegotrip.tpk.ro/6wjkNRKf" /* WeGoTrip self-guided audio tours */},
   esim:      {label:"📶 Travel eSIM",       link:"https://airalo.tpk.ro/qQ92Xf19" /* Airalo (primary eSIM) */},
@@ -3976,9 +3976,9 @@ function tpAirhelp(sub){ const u=tpLink("airhelp",sub), c=tpLink("compensair",su
   const a=(k,h,t)=>`<a href="${h}" target="_blank" rel="sponsored noopener nofollow" onclick="tpClick('${k}','${tpSub(sub)}')" style="color:var(--accent)">${t}</a>`;
   return `<p style="font-size:12.5px;margin:8px 0 0">${u?a("airhelp",u,TP_PROGRAMS.airhelp.label+" →"):""}${u&&c?" · ":""}${c?a("compensair",c,TP_PROGRAMS.compensair.label+" →"):""}</p>`; }
 function tpTripCard(o){
-  const sub=o.sub||"site"; const btns=tpButtons(sub,["flights","hotels","tours","esim","insurance"].concat(o.extra||[])); if(!btns) return "";
+  const sub=o.sub||"site"; const btns=tpButtons(sub,["flights"].concat(o.hideHotel?[]:["hotels"],["tours","esim","insurance"],o.extra||[])); if(!btns) return "";
   const where=o.where?(" to "+o.where):"";
-  const tips=o.where?`<p style="color:var(--muted);font-size:13px;margin:0 0 10px">You've practised the airport, taxi and hotel talks for ${o.where}. Sort the rest of the trip: flights, a place to stay, things to do, mobile data for when you land, and cover in case plans change.</p>`:`<p style="color:var(--muted);font-size:13px;margin:0 0 10px">Practised the airport, taxi and hotel talks. Planning the trip?</p>`;
+  const tips=o.where?`<p style="color:var(--muted);font-size:13px;margin:0 0 10px">You've practised the airport, taxi and hotel talks for ${o.where}. Sort the rest of the trip: flights,${!o.hideHotel&&tpLink("hotels",sub)?" a place to stay,":""} things to do, mobile data for when you land, and cover in case plans change.</p>`:`<p style="color:var(--muted);font-size:13px;margin:0 0 10px">Practised the airport, taxi and hotel talks. Planning the trip?</p>`;
   const wk=TP_WIDGETS.hotels?"hotels":(TP_WIDGETS.flights?"flights":"");
   const w=wk?`<div class="tp-widget" data-tp-widget="${wk}" data-sub="${tpSub(sub)}" style="min-height:1px;margin-top:10px"></div>`:"";
   return `<div class="card tp-card" style="text-align:center"><h3>Planning a trip${where}?</h3>${tips}<div class="row-btns" style="justify-content:center;flex-wrap:wrap">${btns}</div>${tpAirhelp(sub)}${w}${tpDisclosure()}</div>`;
@@ -4036,6 +4036,10 @@ const travelSituations=[
   {t:"🗺️ Asking directions",f:"reallife"},
   {t:"🛍️ Shopping",f:"build"},
   {t:"🆘 Getting help",f:"listen"}];
+function madridGuideHasTransfer(c, city){
+  return c.slug==="spain" && city.slug==="madrid" &&
+    Boolean(document.querySelector('#lpGuide[data-route="/travel/spain/madrid"] aside[aria-labelledby="madrid_airport"] a[rel~="sponsored"]'));
+}
 function renderTravel(){
   const sec=document.getElementById("view-travel"); if(!sec)return;
   if(travelDest){
@@ -4048,7 +4052,7 @@ function renderTravel(){
       <div class="card"><h3>${travelDest.name} speaking path</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Tap a situation to practise it with LanguagePath.</p>${steps}</div>
       <div class="card"><h3>What you'll hear</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">You say something — here's what you might hear back.</p>${cityHears(c.lang).map(h=>`<div class="vrow"><div class="tr">${h.t}</div><div class="pr">${h.pr}</div><div class="en">${h.en}</div></div>`).join("")}<p style="color:var(--muted);font-size:11.5px;margin-top:8px">Pronunciations are simplified, English-friendly guides — tap a phrase to hear it.</p></div>
       <div class="card"><h3>Conversation lifelines</h3><div class="wordsbox">${lifelines.map(l=>`<button class="wchip" onclick="speak('${esc(l.t)}')"><b>${l.t}</b><span>${l.en}</span><span class="wchip-pr">${l.pr}</span></button>`).join("")}</div></div>
-      ${tpTripCard({where:travelDest.name,country:c.country,lang:c.lang,langName:c.langName,sub:"travel_"+c.slug+"_"+travelDest.slug,extra:["transfers","carrental","audiotours","luggage","esim2"].concat(TP_GOCITY.has(travelDest.slug)?["citypass"]:[])})}
+      ${tpTripCard({where:travelDest.name,country:c.country,lang:c.lang,langName:c.langName,hideHotel:c.slug==="portugal"&&travelDest.slug==="lisbon",sub:"travel_"+c.slug+"_"+travelDest.slug,extra:(madridGuideHasTransfer(c,travelDest)?[]:["transfers"]).concat(["carrental","audiotours","luggage","esim2"],TP_GOCITY.has(travelDest.slug)?["citypass"]:[])})}
       <button class="btn" onclick="travelStart('${c.lang}')">▶ Start your ${travelDest.name} speaking path</button>
       <div class="row-btns" style="margin-top:10px"><button class="btn ghost" onclick="go('voyage')">Play Path</button></div>`;
     try{track("travel_page_viewed",c.country+"/"+travelDest.slug);}catch(e){} try{tpObserveWidgets();}catch(e){}

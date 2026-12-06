@@ -20,3 +20,13 @@ if (!/Travelpayouts/.test(fs.readFileSync(path.join(root, "privacy.html"), "utf8
 if (/rel="noopener nofollow"[^>]*tpClick/.test(h)) errs.push("affiliate link without rel=sponsored");
 if (errs.length) { console.log("AFFILIATE GUARD FAILED:"); errs.forEach(e => console.log("  " + e)); process.exit(1); }
 console.log("AFFILIATE GUARD PASS — marker 736890 only, no 570982/emrldtp, links Travelpayouts-only, consent-gated widgets, disclosures present.");
+
+const vm = require("node:vm");
+const config = h.slice(h.indexOf("const TRAVEL_CTA="), h.indexOf("// language hub → featured destination"));
+const helpers = h.slice(h.indexOf("function tpSub("), h.indexOf("function tpRenderSlots("));
+const card = vm.runInNewContext(config + "\n" + helpers + "\n" +
+  'tpTripCard({where:"Madrid",sub:"travel_spain_madrid",extra:["transfers"]});');
+if (/_hotels|Find a hotel|a place to stay/i.test(card) ||
+    !/Tours & tickets/.test(card) || !/kkday\.tpk\.ro\/OwAxlYCe/.test(card) ||
+    !/Airport transfer/.test(card)) throw new Error("Generic travel card must keep tours and transfers but not mislabel KKday as hotels");
+require("./check-contextual-affiliates.js");
