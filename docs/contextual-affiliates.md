@@ -36,3 +36,5 @@ bookings and commissions separately in the approved networks.
 | teach_abroad_tefl | Teach English Abroad checklist | Confirm [International TEFL Academy affiliate approval](https://www.internationalteflacademy.com/affiliate-program) and the exact course and terms. Keep this out of generic lessons. The standalone checklist adds no local tracking; use provider reporting. |
 
 Turn slots on independently. Verify the exact URL issued for this account before adding it; known-network hostnames alone do not establish approval or a valid destination. Read consented click counts separately from finalized bookings or enrollments. Do not substitute a public program-application link, use an unverified short domain, or guess a referral ID.
+
+The generic travel card keeps KKday for tours and tickets only. Hotels are hidden unless a hotel-specific link is approved and verified; the Lisbon Expedia placement is separately scoped.
