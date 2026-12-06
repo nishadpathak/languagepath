@@ -6,6 +6,7 @@
    Pages whose article reaches the word threshold (and is mostly unique) become ad-eligible
    (see tools/check-content-depth.js and the data-ads flag in tools/prerender.js). */
 "use strict";
+const { render: renderContextualAffiliate } = require("./contextual-affiliates.js");
 const { castilianPack } = require("./es-castilian.js");
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 // authored strings may contain light markup (<b>, <i>, <br>); keep only that
@@ -63,9 +64,9 @@ function tripBox(where, sub, text) {
   const b = tpBtns(["flights", "hotels", "tours", "esim", "insurance"], sub); if (!b) return "";
   return `<aside class="lpg-trip tp-card"><h3>Planning a trip to ${esc(where)}?</h3><p>${text}</p><p class="lpg-btns">${b}</p>${airhelp(sub)}${DISC}</aside>`;
 }
-function flightSection(rows, sub, citySlug) {
+function flightSection(rows, sub, citySlug, contextualTransfer) {
   const f = tpBtns(["flights"], sub); if (!f) return "";
-  const extra = citySlug ? tpBtns(["transfers", "carrental", "tours", "audiotours", "luggage", "esim", "esim2", "insurance"].concat(GOCITY.has(citySlug) ? ["citypass"] : []), sub) : tpBtns(["transfers", "carrental", "esim", "insurance"], sub);
+  const extra = citySlug ? tpBtns((contextualTransfer ? [] : ["transfers"]).concat(["carrental", "tours", "audiotours", "luggage", "esim", "esim2", "insurance"], GOCITY.has(citySlug) ? ["citypass"] : []), sub) : tpBtns(["transfers", "carrental", "esim", "insurance"], sub);
   return `<section class="lpg-flights tp-card"><h2>Flight search and trip essentials</h2><p>Compare flights on Kiwi.com, our flight-search partner. Enter the airport code below as your destination when the search opens.</p><table class="lpg-t"><thead><tr><th>Destination</th><th>Airport code (IATA)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td></tr>`).join("")}</tbody></table><p class="lpg-btns">${f}</p>${airhelp(sub)}${extra ? `<h3>Once you land</h3><p class="lpg-btns">${extra}</p>` : ""}${DISC}</section>`;
 }
 const slugId = r => r.replace(/^\//, "").replace(/\//g, "_");
@@ -147,19 +148,21 @@ function buildGuides(data) {
     const p = c.slug === "spain" && P[c.lang] ? castilianPack(P[c.lang]) : P[c.lang]; if (!p) continue;
     c.cities.forEach((city, ci) => {
       const key = c.slug + "/" + city.slug, s = [], name = p.name;
+      const contextual = renderContextualAffiliate("/travel/" + key);
       for (const para of CITY_NOTES[key] || []) s.push(`<p>${para}</p>`);
       const life = (data.lifelines || {})[c.lang] || [], hears = (data.hears || {})[c.lang] || [];
       if (ci === 0 && life.length) s.push(`<h2>Conversation lifelines</h2><p>When a conversation in ${esc(city.name)} moves faster than you can follow, these keep it going instead of switching to English:</p>${phraseTable(life, [name])}`);
       if (ci === 1 && hears.length) s.push(`<h2>What you will hear in a taxi</h2><p>Taxi drivers in ${esc(city.name)} tend to use a few short, predictable phrases. Recognising them matters more than saying them:</p>${phraseTable(hears, [name])}`);
       const tp = (p.pocket || []).filter((x, i) => /direction|emergency|transport|taxi|food|number/i.test(x.c || "") && i % 2 === ci && take(c.lang, "pk", x.tr));
       if (tp.length) s.push(`<h2>Travel phrases for ${esc(city.name)}</h2>${phraseTable(tp, [name])}`);
-      s.push(flightSection([[city.name + ", " + c.country, IATA[key] || ""]], "guide_travel_" + c.slug + "_" + city.slug, city.slug));
+      s.push(flightSection([[city.name + ", " + c.country, IATA[key] || ""]], "guide_travel_" + c.slug + "_" + city.slug, city.slug, key === "spain/madrid" && Boolean(contextual)));
       const travelLessons = (p.lessons || []).filter(L => /transport|ticket|hotel|getting around|direction|money|price|restaurant|feeling ill|doctor|survival/i.test(L.title)).filter((L, i) => i % 2 === ci).filter(L => take(c.lang, "L", L.id)).slice(0, 4);
       if (travelLessons.length) s.push(`<h2>Situations to practise before you go</h2>${travelLessons.map(L => lessonHTML(L, name, 5)).join("\n")}`);
       const dl = (p.dialogues || []).filter((d, i) => i % 2 === ci).filter(d => take(c.lang, "dlg", d.id || d.title));
       if (dl.length) s.push(`<h2>Example dialogue</h2>${dl.slice(0, 2).map(dialogueHTML).join("")}`);
       const cul = (p.culture || []).filter((x, i) => i % 2 === ci && take(c.lang, "cul", x.title));
       if (cul.length) s.push(`<h2>${esc(name)} etiquette that helps in ${esc(city.name)}</h2>${cultureHTML(cul)}`);
+      if (contextual) s.push(contextual);
       out["/travel/" + key] = { kind: "travel", html: article("/travel/" + key, "travel", `${city.name} phrasebook: speaking ${name} as a visitor`, s.join("\n")) };
     });
   }
@@ -211,6 +214,8 @@ function buildGuides(data) {
     const trip = (data.trip || {})[code];
     if (trip) { const where = trip[0] === trip[1] ? trip[0] : trip[1] + ", " + trip[0]; /* the app shell already shows the #tpHome trip card on language homes: text only here, no second card */ s.push(`<p>If you are learning ${esc(name)} for a visit to ${esc(where)}, the phrases above are the ones you will use first on the ground.${trav ? ` Our <a href="/travel/${trav.slug}/${trav.cities[0].slug}">${esc(trav.cities[0].name)} phrasebook</a> collects the travel situations in one place.` : ""}</p>`); }
     if (dlgs.length) s.push(`<h2>Example dialogues</h2>${dlgs.slice(0, 3).map(dialogueHTML).join("")}`);
+    const contextual = renderContextualAffiliate("/" + code);
+    if (contextual) s.push(contextual);
     out["/" + code] = { kind: "language", html: article("/" + code, "language", `Learning ${name}: a practical guide`, s.join("\n")) };
   }
 

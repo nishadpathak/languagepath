@@ -20,3 +20,5 @@ if (!/Travelpayouts/.test(fs.readFileSync(path.join(root, "privacy.html"), "utf8
 if (/rel="noopener nofollow"[^>]*tpClick/.test(h)) errs.push("affiliate link without rel=sponsored");
 if (errs.length) { console.log("AFFILIATE GUARD FAILED:"); errs.forEach(e => console.log("  " + e)); process.exit(1); }
 console.log("AFFILIATE GUARD PASS — marker 736890 only, no 570982/emrldtp, links Travelpayouts-only, consent-gated widgets, disclosures present.");
+
+require("./check-contextual-affiliates.js");
