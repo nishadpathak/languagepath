@@ -50,15 +50,18 @@ def page(slug):
     return "\n".join(b)
 
 def hub():
+    hub_updated, hub_updated_txt = "2026-12-08", "8 December 2026"
     url = "https://languagepath.org/learn-english/"
     t = "Learn English for work in the Gulf — free phrases in Hindi, Urdu, Tagalog, Bengali and Arabic | LanguagePath"
     d = "Free English phrases for people working in the UAE, Saudi Arabia and the Gulf, explained in Hindi, Urdu, Tagalog, Bengali and Arabic: work, housing, bank, clinic, transport, salary and visa office."
-    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Learn English for work in the Gulf", "url": url, "dateModified": UPDATED}
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Learn English for work in the Gulf", "url": url, "dateModified": hub_updated}
     b = [head(t, d, url, '<script type="application/ld+json">' + json.dumps(ld) + "</script>")]
-    b.append(f'<h1>Learn English for work in the Gulf</h1><p class="disc">Last updated {UPD_TXT}</p><p class="lead">Free, practical English for your first months working in the UAE, Saudi Arabia and the rest of the Gulf. Choose your language: every page has {len(EN)} everyday sentences with the meaning in your language and the English pronunciation written in your own script.</p><ul class="hub">')
+    b.append(f'<h1>Learn English for work in the Gulf</h1><p class="disc">Last updated {hub_updated_txt}</p><p class="lead">Free, practical English for your first months working in the UAE, Saudi Arabia and the rest of the Gulf. Choose your language: every page has {len(EN)} everyday sentences with the meaning in your language and the English pronunciation written in your own script.</p><ul class="hub">')
     for s, (name, native, bcp, dd, script) in LANGS.items():
         b.append(f'<li><a href="/learn-english/{s}/"><b>English for {E(name)} speakers</b></a> — <span lang="{bcp}" dir="{dd}">{E(native)}</span><br><span class="disc">{E(HELLO[s])}</span></li>'.replace(f'<span class="disc">{E(HELLO[s])}</span>', f'<span class="disc" lang="{bcp}" dir="{dd}">{E(HELLO[s])}</span>'))
-    b.append("</ul><p>Topics on every page: " + ", ".join(c.lower() for c in CATS) + ". Each page also has tips for speaking English at work, asking people to repeat, and handling numbers and documents.</p></main>\n" + FOOT)
+    b.append("</ul><p>Topics on every page: " + ", ".join(c.lower() for c in CATS) + ". Each page also has tips for speaking English at work, asking people to repeat, and handling numbers and documents.</p>")
+    b.append('<section id="uae-payroll" aria-labelledby="uae-payroll-heading"><h2 id="uae-payroll-heading">Starting work in the UAE?</h2><p>Ask payroll: <strong>“What details do you need to transfer my salary?”</strong></p><p>If you’re comparing salary accounts, check the minimum salary, when your first salary must arrive, and what fees apply if it doesn’t. <a href="https://wio.io/salary-plan">See Wio’s official Salary Plan and eligibility</a>.</p></section>')
+    b.append("</main>\n" + FOOT)
     b.append('<aside class="lp-tutor-slot" style="margin:18px 0;padding:12px 14px;border:1px solid #d9e1ec;border-radius:12px"><b>Practise with a real tutor on italki</b><br>Book 1-to-1 English lessons with a teacher, at times that fit your shifts. <a href="https://www.italki.com/affshare?ref=af34057391" target="_blank" rel="sponsored nofollow noopener">Find an English tutor on italki</a><p class="disc" style="font-size:12px;margin:6px 0 0">This is a partner link. LanguagePath may earn a commission if you book through it, at no extra cost to you.</p></aside>')
     return "\n".join(b)
 
