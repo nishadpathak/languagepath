@@ -41,6 +41,9 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  // Leave other sites' files (Google tag, AdSense, fonts) to the browser: if one is blocked, it must fail as itself,
+  // never be answered with our cached index.html (that showed up as "Unexpected token '<'" script errors).
+  if (new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {

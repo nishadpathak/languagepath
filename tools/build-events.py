@@ -7,6 +7,7 @@ HEAD = about.split("</head>")[0]
 HEADER = re.search(r'<header class="lp-site">.*?</header>', about, re.S).group(0).replace(' aria-current="page"', "")
 HEADER = HEADER if "Trade-show guides" in HEADER else HEADER.replace('<a href="/travel">Travel phrases</a>', '<a href="/travel">Travel phrases</a><a href="/events/visiting/">Trade-show guides</a>')
 UPDATED = "2026-10-15"; UPD_TXT = "15 October 2026"
+TODAY = os.environ.get("LP_TODAY") or datetime.date.today().isoformat()
 FOOT = about[about.index('<footer class="lp-foot">'):]
 CFG = open(os.path.join(ROOT, "pro-config.js"), encoding="utf8").read()
 LINKS = dict(re.findall(r'(\w+):\s*"(https://buy\.stripe\.com/[^"]+)"', CFG))
@@ -198,20 +199,24 @@ def page(s):
     url = f"https://languagepath.org/events/visiting/{s['slug']}/"
     nm, tbl = phrase_table(s["lang"])
     venue_txt = s["venue"]
+    title = f"{s['name']}: {s['city']} visitor guide and phrases | LanguagePath"
+    if len(title) > 65: title = f"{s['name']}: {s['city']} visitor guide | LanguagePath"
+    if len(title) > 65: title = f"{s['name']}: {s['city']} guide | LanguagePath"
+    desc = f"Going to {s['name']} in {s['city']} ({s['dates']})? Venue and transport tips, {s['country']} business etiquette and key {nm} phrases."
+    ended = s["end"] < TODAY
     ld = {"@context": "https://schema.org", "@type": "Event", "name": s["name"], "startDate": s["start"], "endDate": s["end"],
           "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
           "location": {"@type": "Place", "name": s["city"] if s.get("venue_unconfirmed") else s["venue"], "address": {"@type": "PostalAddress", "addressLocality": s["city"], "addressCountry": s["cc"]}},
-          "dateModified": UPDATED, "url": url, "sameAs": f"https://transformerpath.com/events/{s['slug']}/"}
+          "dateModified": UPDATED, "url": url, "sameAs": f"https://transformerpath.com/events/{s['slug']}/",
+          "description": desc, "image": ["https://languagepath.org/og-image.png"]}
     if s["slug"] in ORG: ld["organizer"] = [{"@type": "Organization", "name": o} for o in ORG[s["slug"]]] if len(ORG[s["slug"]]) > 1 else {"@type": "Organization", "name": ORG[s["slug"]][0]}
     bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "LanguagePath", "item": "https://languagepath.org/"},
         {"@type": "ListItem", "position": 2, "name": "Visiting for a trade show", "item": "https://languagepath.org/events/visiting/"},
         {"@type": "ListItem", "position": 3, "name": s["name"], "item": url}]}
     extra = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script><script type="application/ld+json">' + json.dumps(bc, ensure_ascii=False) + "</script>"
-    title = f"Visiting {s['city']} for {s['name']}: venue, travel tips and {nm} phrases | LanguagePath"
-    desc = f"Going to {s['name']} in {s['city']} ({s['dates']})? Venue and transport tips, business etiquette in {s['country']}, and {len(LANG[s['lang']][3])} key {nm} phrases for the show floor."
     b = [head(title, desc, url, extra)]
-    b.append(f'<p class="updated"><a href="/events/visiting/">Trade shows</a> › {E(s["name"])}</p><h1>Visiting {E(s["city"])} for {E(s["name"])}</h1><p class="disc">Last updated {UPD_TXT}</p>')
+    b.append(f'<p class="updated"><a href="/events/visiting/">Trade shows</a> › {E(s["name"])}</p><h1>Visiting {E(s["city"])} for {E(s["name"])}</h1><p class="disc">Last updated {UPD_TXT}</p>' + (f'<p class="card"><b>This edition has ended</b> ({s["dates"]}). The venue tips, etiquette and phrases below still apply for your next visit; check the organiser\'s website for the next dates.</p>' if ended else ''))
     b.append(f'<ul class="facts card"><li>📅 <b>Dates:</b> {s["dates"]}</li><li>📍 <b>Venue:</b> {E(venue_txt)}</li>{('<li>🏢 <b>Organiser:</b> ' + E(' and '.join(ORG[s['slug']])) + '</li>') if s['slug'] in ORG else ''}<li>🏙️ <b>City:</b> {E(s["city"])}, {E(s["country"])}</li><li>🗣️ <b>Local language:</b> {nm}{" (with English widely used in business)" if s["ctry"] in ("uae","oman","saudi","india") else ""}</li></ul>')
     b.append(f'<p class="lead">{E(s["about"])}</p><p>Always confirm opening hours, registration and any last-minute changes on the official event website before you travel. The dates and venue here come from our trade-show list, and we update them when organisers announce changes.</p>')
     b.append("<h2>Venue and getting there</h2>" + "".join(f"<p>{E(p)}</p>" for p in s["getting"]))
@@ -229,8 +234,8 @@ def page(s):
 
 def hub():
     url = "https://languagepath.org/events/visiting/"
-    t = "Visiting for a trade show: venue tips, etiquette and phrases | LanguagePath"
-    d = "Practical guides for business visitors to energy and power trade shows in Dubai, Abu Dhabi, Muscat, Riyadh, Shanghai, Greater Noida and Mumbai: venues, transport, etiquette and key phrases."
+    t = "Trade show visitor guides: tips and phrases | LanguagePath"
+    d = "Guides for business visitors to energy and power trade shows in Dubai, Abu Dhabi, Muscat, Riyadh, Shanghai, Greater Noida and Mumbai: venues, etiquette, phrases."
     wp = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Visiting for a trade show", "url": url, "dateModified": UPDATED}
     b = [head(t, d, url, '<script type="application/ld+json">' + json.dumps(wp) + "</script>"), "<h1>Visiting for a trade show</h1><p class=\"disc\">Last updated " + UPD_TXT + "</p><p class=\"lead\">Short, practical guides for business visitors: how to reach the venue, how meetings usually run in the host country, and the local-language phrases that help on the show floor.</p><ul class=\"hub\">"]
     for s in sorted(SHOWS, key=lambda x: x["start"]):
@@ -254,8 +259,8 @@ def kit_page():
     import subprocess
     secs = json.loads(subprocess.check_output(["node", "-e", "process.stdout.write(JSON.stringify(require('./tools/business-kit.js').SECTIONS))"], cwd=ROOT))
     url = "https://languagepath.org/business-travel-kit/"
-    t = "Business Travel Kit: phrases and etiquette for the Gulf, China and India (PDF) | LanguagePath"
-    d = "A print-ready PDF for business travellers: Gulf Arabic, Mandarin and Hindi meeting phrases with pronunciation, plus etiquette for majlis meetings, banquets, business cards, WeChat and payments. $19 one-time."
+    t = "Business Travel Kit for the Gulf, China and India | LanguagePath"
+    d = "Print-ready PDF for business trips: Gulf Arabic, Mandarin and Hindi meeting phrases with pronunciation, plus etiquette for meetings and banquets. US$19 one-time."
     n = [sum(len(g[1]) for g in s["groups"]) for s in secs]
     prod = {"@context": "https://schema.org", "@type": "Product", "name": "Business Travel Kit (PDF)", "description": d, "brand": {"@type": "Brand", "name": "LanguagePath"},
             "offers": {"@type": "Offer", "price": "19.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": url}}

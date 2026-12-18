@@ -5,8 +5,8 @@
 <script>/* theme before first paint (inline, render-blocking on purpose) */(function(){try{var t=localStorage.getItem("theme")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
 <style id="lp-theme-critical">html,body{background:#070e18;color:#e6edf6}html[data-theme="light"],html[data-theme="light"] body{background:#eef4f9;color:#0b1f4d}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LanguagePath — Learn languages free by reasoning out real sentences</title>
-<meta name="description" content="LanguagePath is a free language trainer that teaches dozens of full language courses — Mandarin, Arabic, French, German, Portuguese, Spanish, Turkish, Telugu, Farsi and more. Instead of memorizing phrases, you reason them out: speak aloud, reveal, check. No account, no key.">
+<title>LanguagePath — Learn languages free by building real sentences</title>
+<meta name="description" content="Free courses in Spanish, Arabic, Mandarin, French, German and dozens more languages. Build real sentences yourself, say them aloud, then check. No account needed.">
 <meta name="author" content="LanguagePath">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#161310">
@@ -20,19 +20,19 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LanguagePath">
 <meta property="og:title" content="LanguagePath — reason out real sentences">
-<meta property="og:description" content="Learn languages free: Mandarin, Arabic, French, German, Portuguese, Spanish, Turkish, Telugu, Farsi and dozens more. Speak, reveal, check — no account, no key.">
+<meta property="og:description" content="Free courses in Spanish, Arabic, Mandarin, French, German and dozens more languages. Build real sentences, say them aloud, then check. No account needed.">
 <meta property="og:url" content="https://languagepath.org/">
 <meta property="og:image" content="https://languagepath.org/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="LanguagePath — learn languages free by reasoning out real sentences">
+<meta property="og:image:alt" content="LanguagePath — learn languages free by building real sentences">
 <meta property="og:locale" content="en_US">
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="LanguagePath — reason out real sentences">
 <meta name="twitter:description" content="Learn languages free: Mandarin, Arabic, French, German, Portuguese, Spanish, Turkish, Telugu, Farsi and dozens more.">
 <meta name="twitter:image" content="https://languagepath.org/og-image.png">
-<meta name="twitter:image:alt" content="LanguagePath — learn languages free by reasoning out real sentences">
+<meta name="twitter:image:alt" content="LanguagePath — learn languages free by building real sentences">
 <meta name="twitter:site" content="@languagepath">
 <!-- canonical -->
 <link rel="canonical" href="https://languagepath.org/">
@@ -1268,7 +1268,7 @@
   main{max-width:760px;margin:0 auto;padding:20px 15px 90px}
   .view{display:none;animation:fade .25s ease}.view.active{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(8px) scale(.995)}to{opacity:1;transform:none}}
-  h2.vtitle{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-bottom:6px}
+  h2.vtitle,h1.vtitle{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-bottom:6px}
   .lead{color:var(--muted);font-size:14px;margin-bottom:16px;max-width:56ch}
   .card{background:var(--panelGrad);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;margin-bottom:16px;transition:.25s;box-shadow:var(--cardShadow);position:relative;overflow:hidden}
   .card:hover{box-shadow:var(--cardShadowHover);transform:translateY(-2px);border-color:rgba(24,201,158,.32)}
@@ -1597,7 +1597,7 @@
 /* ---- typography ---- */
 body{letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{letter-spacing:-.02em}
-h2.vtitle{font-size:clamp(24px,3.4vw,30px);background:linear-gradient(92deg,var(--txt),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:inline-block;margin-bottom:10px}
+h2.vtitle,h1.vtitle{font-size:clamp(24px,3.4vw,30px);background:linear-gradient(92deg,var(--txt),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:inline-block;margin-bottom:10px}
 .lead{font-size:14.5px;line-height:1.65}
 /* eyebrow labels */
 .lab,.bigprompt .lab,.chal .lab{letter-spacing:.16em;font-weight:800}
@@ -1784,7 +1784,7 @@ html[data-pack-dir="rtl"] .tr,html[data-pack-dir="rtl"] .big,html[data-pack-dir=
 #view-lessons .google-auto-placed,#view-lessons ins.adsbygoogle,#view-recall .google-auto-placed,#view-recall ins.adsbygoogle,#view-build .google-auto-placed,#view-build ins.adsbygoogle,#view-listen .google-auto-placed,#view-listen ins.adsbygoogle,#view-shadow .google-auto-placed,#view-shadow ins.adsbygoogle,#view-dialog .google-auto-placed,#view-dialog ins.adsbygoogle,#view-quiz .google-auto-placed,#view-quiz ins.adsbygoogle,#view-chat .google-auto-placed,#view-chat ins.adsbygoogle,#view-seeit .google-auto-placed,#view-seeit ins.adsbygoogle,#view-reallife .google-auto-placed,#view-reallife ins.adsbygoogle,#view-sound .google-auto-placed,#view-sound ins.adsbygoogle{display:none !important}
 .ads-off .google-auto-placed,.ads-off ins.adsbygoogle,.ads-off .adsbygoogle-noablate,.ads-off .lp-ad{display:none !important}
 .lp-guide{max-width:820px;margin:28px auto 10px;padding:26px 24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;color:var(--txt);line-height:1.7;font-size:15.5px}
-.lp-guide h2{font-size:21px;margin:26px 0 8px;color:var(--txt)}.lp-guide h2.lpg-h{margin-top:0;font-size:25px}
+h1.lp-ph1{font-size:1.5em;margin:.6em 0 .4em}.lp-guide h2{font-size:21px;margin:26px 0 8px;color:var(--txt)}.lp-guide h2.lpg-h{margin-top:0;font-size:25px}
 .lp-guide h3{font-size:17px;margin:18px 0 6px;color:var(--accent)}
 .lp-guide p,.lp-guide li{color:var(--txt)}.lp-guide .lpg-lead{font-size:16.5px;color:var(--muted)}
 .lp-guide .lpg-pr{color:var(--muted);font-size:.92em}.lp-guide .lpg-focus{color:var(--muted);font-size:14px}
@@ -2929,7 +2929,7 @@ let curTopic=null;
 const CURATED={
 "arabic|uae":{
   title:"Learn practical Arabic for life in the UAE",
-  meta:"Modern Standard Arabic for reading/writing + everyday Gulf (Khaleeji/Emirati) phrases for daily life in the UAE: greetings, taxis, restaurants, numbers, polite expressions.",
+  meta:"Modern Standard Arabic plus everyday Gulf (Emirati) phrases for life in the UAE: greetings, taxis, restaurants, numbers and polite expressions.",
   html:`<div class="card"><span class="pill" style="color:var(--gold);font-weight:800;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase">Arabic for the UAE</span>
     <h2>Learn practical Arabic for life in the UAE</h2>
     <p style="color:var(--muted);font-size:14px">Two kinds of Arabic are useful here: <b>Modern Standard Arabic (MSA)</b> for reading and formal writing, and <b>Gulf (Emirati) Arabic</b> — the everyday spoken dialect you'll hear on the street. LanguagePath's Arabic course teaches <b>MSA</b>; the phrases below are the spoken Gulf forms you'll overhear daily.</p>
@@ -3591,7 +3591,7 @@ function go(v){
   // it's so Google Auto ads (and its crawler) can tell a "soft" SPA navigation happened, per their
   // documented SPA support: https://support.google.com/adsense/answer/9183363. Without this, Auto
   // ads only ever sees the very first view, since we never do a real page reload.
-  curView=v; if(curTopic&&(TOPIC_ALIAS[curTopic]||"topic")!==v)curTopic=null; pushRoute(v); try{ lpPageSync(); }catch(e){} setTimeout(()=>{ try{ lpTutorNow(); }catch(e){} },0); try{ if(TRACK_ON) track("view", v); }catch(e){}
+  curView=v; if(curTopic&&(TOPIC_ALIAS[curTopic]||"topic")!==v)curTopic=null; pushRoute(v); try{ lpPageSync(); }catch(e){} setTimeout(()=>{ try{ lpTutorNow(); }catch(e){} try{ lpOneH1(); }catch(e){} },0); try{ if(TRACK_ON) track("view", v); }catch(e){}
   document.querySelectorAll(".view").forEach(s=>s.classList.remove("active"));document.getElementById("view-"+v).classList.add("active");document.querySelectorAll("#nav button").forEach(b=>{const act=b.dataset.v===v;b.classList.toggle("active",act);b.setAttribute("role","tab");b.setAttribute("aria-selected",act?"true":"false");if(act)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});["learn","practice","explore"].forEach(g=>{const el=document.getElementById("grp-"+g),gv=VIEW_GROUP[v];if(el){const c=gv!==g;el.classList.toggle("collapsed",c);const b=el.querySelector(".ng");if(b)b.setAttribute("aria-expanded",String(!c));}});window.scrollTo(0,0);if(v==="home")renderHome();if(v==="lessons"){document.getElementById("player").style.display="none";document.getElementById("lessonHome").style.display="block";renderLessonList();}if(v==="recall"){document.getElementById("recallArea").style.display="none";document.getElementById("recallHome").style.display="block";renderRecallHome();}if(v==="listen"){document.getElementById("listenArea").style.display="none";document.getElementById("listenHome").style.display="block";renderListenHome();}if(v==="dialog"){document.getElementById("dialogArea").style.display="none";document.getElementById("dialogList").style.display="block";renderDialogList();}if(v==="quiz"){document.getElementById("quizArea").style.display="none";document.getElementById("quizResult").style.display="none";document.getElementById("quizHome").style.display="block";renderQuizHome();}if(v==="culture")renderCulture();if(v==="shadow"){document.getElementById("shadowArea").style.display="none";document.getElementById("shadowHome").style.display="block";renderShadowHome();}if(v==="chunks")renderChunks();if(v==="resources")renderResources();if(v==="pocket"){renderTags();renderPocket();}if(v==="sound")renderSounds();if(v==="travel")renderTravel();if(v==="chat")renderChat();if(v==="build")renderBuild();if(v==="seeit")renderSeeIt();if(v==="reallife")renderRealLife();if(v==="progress")renderProgress();if(v==="topic")renderTopic();if(v==="library")renderLibrary();if(v==="join")renderJoin();if(v==="request")renderRequest();if(v==="admin")renderAdmin();if(v==="voyage")renderVoyage();if(v==="map")renderLangMap();try{tpRenderSlots(v);}catch(e){}}
 document.querySelectorAll("#nav button").forEach(b=>{ if(b.dataset.v) b.onclick=()=>go(b.dataset.v); });
 
@@ -8816,10 +8816,15 @@ function bootAnalytics(){
    so nothing is set or sent before consent. Choice is remembered in localStorage. */
 const GA_MEASUREMENT_ID="G-98Q0V62L72";
 let __gaLoaded=false;
-function loadAnalytics(){
-  if(!GA_MEASUREMENT_ID||__gaLoaded)return; __gaLoaded=true;
+/* Google consent mode: visitors who haven't accepted are counted without cookies (all storage denied, no ad data);
+   accepting switches storage on. This gives real numbers for lessons and practice started. */
+const GA_GRANTED={analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'};
+function loadAnalytics(granted){
+  if(granted===undefined) granted=true;
+  if(__gaLoaded){ if(granted&&window.gtag) window.gtag('consent','update',GA_GRANTED); return; }
+  if(!GA_MEASUREMENT_ID)return; __gaLoaded=true;
   window.dataLayer=window.dataLayer||[]; function gtag(){dataLayer.push(arguments);} window.gtag=gtag;
-  gtag('consent','default',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});
+  gtag('consent','default',granted?GA_GRANTED:{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
   gtag('js',new Date()); gtag('config',GA_MEASUREMENT_ID,{anonymize_ip:true, page_path:location.pathname});
   const s=document.createElement("script"); s.async=true; s.src="https://www.googletagmanager.com/gtag/js?id="+GA_MEASUREMENT_ID; document.head.appendChild(s);
 }
@@ -8834,6 +8839,13 @@ function lpTutorNow(){ try{ const v=typeof curView!=="undefined"?curView:""; con
   let nm=""; try{ nm=(COURSES[activeLang]&&COURSES[activeLang].langName)||""; }catch(e){}
   el.insertAdjacentHTML("beforeend",lpTutorCard(nm)); }catch(e){} }
 document.addEventListener("DOMContentLoaded",()=>setTimeout(lpTutorNow,0)); window.addEventListener("load",()=>setTimeout(lpTutorNow,300));
+/* SEO: keep one main heading on screen. If the open view has none, its first heading becomes the h1. */
+function lpOneH1(){ const a=document.querySelector("section.view.active"); if(!a||a.querySelector("h1"))return;
+  if([...document.querySelectorAll("h1")].some(h=>!h.closest("section.view")))return;
+  const h2=a.querySelector("h2"); if(!h2)return; const h1=document.createElement("h1");
+  for(const at of h2.attributes) h1.setAttribute(at.name,at.value); if(!h2.className) h1.className="lp-ph1";
+  while(h2.firstChild) h1.appendChild(h2.firstChild); h2.replaceWith(h1); }
+window.addEventListener("load",()=>setTimeout(()=>{ try{ lpOneH1(); }catch(e){} },350));
 let __adsLoaded=false;
 /* AdSense policy: ads may only appear on content-rich pages. The prerender marks those with
    a data-ads=1 attribute on the html element (see tools/content-quality.js); app screens (lessons, quizzes, games, forms,
@@ -8856,12 +8868,13 @@ function loadAdsScript(){
 function initConsent(){
   try{ lpPageSync(); }catch(e){}
   let st=""; try{ st=localStorage.getItem(ADS_CONSENT_LS)||""; }catch(e){}
-  if(st==="accepted"){ loadAdsScript(); loadAnalytics(); return; }
+  if(st==="accepted"){ loadAdsScript(); loadAnalytics(true); return; }
+  loadAnalytics(false);         // cookie-free count only; no ads, no cookies
   if(st==="rejected") return;   // respected, never auto-reload the banner
   const box=document.getElementById("consent"); if(!box) return;
   box.style.display="block";
   const yes=document.getElementById("consentYes"), no=document.getElementById("consentNo");
-  if(yes) yes.addEventListener("click",()=>{ try{localStorage.setItem(ADS_CONSENT_LS,"accepted");}catch(e){} loadAdsScript(); loadAnalytics(); lpCfBeacon(); box.style.display="none"; try{tpObserveWidgets();}catch(e){} });
+  if(yes) yes.addEventListener("click",()=>{ try{localStorage.setItem(ADS_CONSENT_LS,"accepted");}catch(e){} loadAdsScript(); loadAnalytics(true); lpCfBeacon(); box.style.display="none"; try{tpObserveWidgets();}catch(e){} });
   if(no) no.addEventListener("click",()=>{ try{localStorage.setItem(ADS_CONSENT_LS,"rejected");}catch(e){} box.style.display="none"; });
 }
 const KNOWN_LS="known_langs_v1", BRIDGE_CACHE_LS="ai_bridge_cache_v1";
@@ -9188,7 +9201,7 @@ if(PACKS[activeLang] && PACKS[activeLang]._lazy){
   const LP_LANG_PACKS={arabic:[["dubai","Dubai"],["abu-dhabi","Abu Dhabi"]],mandarin:[["shanghai","Shanghai"],["beijing","Beijing"]],spanish:[["madrid","Madrid"],["barcelona","Barcelona"]],catalan:[["barcelona","Barcelona"]],tr:[["istanbul","Istanbul"]],portuguese:[["lisbon","Lisbon"]]};
   window.lpUpsellLine=function(lang){ const pk=LP_LANG_PACKS[lang];
     const msg=pk?`📄 Printable phrase pack${pk.length>1?"s":""} for ${pk.map(x=>x[1]).join(" and ")}: $9 each, all 8 cities $19.`:`⭐ LanguagePath Pro: no ads, the whole course offline, and more AI practice. $4.99/month or $29/year.`;
-    return `<p class="lp-upsell" style="margin:10px 0 0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--muted)">${msg} <a href="/pro.html${pk?"#packs":""}" style="color:var(--accent);font-weight:700;text-decoration:none">${pk?"Get the PDF":"See Pro"} →</a></p>`; };
+    return `<p class="lp-upsell" style="margin:10px 0 0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--muted)">${msg} ${pk?'<a href="/pro.html#packs"':'<a href="/pro.html"'} style="color:var(--accent);font-weight:700;text-decoration:none">${pk?"Get the PDF":"See Pro"} →</a></p>`; };
   const _tps=tpRenderSlots;
   tpRenderSlots=function(v){ _tps.apply(this,arguments); try{ if(lpIsPro())return;
     const id=v==="home"?"tpHome":(v==="pocket"?"tpPocket":(v==="topic"?"tpTopic":null)); const el=id&&document.getElementById(id);

@@ -48,10 +48,10 @@ Native Mandarin review for Real Life dialogue + Visual Path pinyin (implementati
 ## Tag verification (owner QA)
 Google **Tag Assistant**: https://tagassistant.google.com/#/?url=https%3A%2F%2Fwww.languagepath.org%2F
 - **Note:** the canonical host is **`languagepath.org`** (non-www); Tag Assistant enters `www.languagepath.org`, which Netlify **redirects to the non-www canonical**, and Tag Assistant follows the redirect.
-- **Current state:** the site has **no Google tag / GA4 installed**. Only two things can surface:
-  1. **AdSense** (`adsbygoogle`, injected after the visitor **consents** — privacy-first, consent-gated).
-  2. **Cloudflare Web Analytics** bea (loaded only if `CF_BEACON_TOKEN` is set; currently empty).
-- **To make Tag Assistant validate a Google tag:** add a **Google tag (gtag.js / GA4)** with a real `Measure ID`, ideally **Consent Mode** (default `denied` → updated to `granted` on Accept, consistent with the consent-gated AdSense). No placeholder/empty Measurement ID should be shipped (it would show an invalid tag). Add the Measure ID via a config (e.g. `GA_MEASUREMENT_ID`) and load gtag only post-consent to preserve the privacy-first posture.
+- **Current state (Dec 2026):** **GA4 (`G-98Q0V62L72`) is installed** in `index.html` (`loadAnalytics`), in **Google Consent Mode**: every visitor loads gtag with all storage `denied` (cookie-free counts, no ad data); pressing **Accept ads** updates consent to `granted` and loads AdSense. Events: `lesson_started`, `real_life_started`, `travel_page_viewed`, affiliate clicks and view changes (`track()`).
+  - **AdSense** (`adsbygoogle`) still loads only after consent, and only on content-rich pages (`data-ads="1"`).
+  - **Cloudflare Web Analytics** beacon loads only if `CF_BEACON_TOKEN` is set (currently empty).
+- **SEO build pass (Dec 2026):** `tools/prerender.js` `seoPost()` wraps inactive app views in `<template data-lp-view>` (restored by an inline script before the app loads), keeps one `<h1>` per page, adds BreadcrumbList (+ Course on hubs) JSON-LD, and writes two-letter language-code redirects (`/de` → `/german`) to `_redirects`. `tools/build-extra-pages.js` writes `/llms.txt`. Old Next.js/Prisma files (`src/`, `prisma/`, `public/`, config files) are no longer copied into `dist/`.
 
 
 ## Travelpayouts (affiliate)

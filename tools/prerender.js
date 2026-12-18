@@ -104,11 +104,46 @@ function build(route, m) {
   return externalize(h, false);
 }
 
+// SEO/AI-crawler pass for every non-home page:
+// - inactive app views (incl. the hidden homepage) move into <template> so non-JS crawlers only read this page's content;
+//   a tiny inline script puts them back before the app boots, so in-app navigation still works.
+// - exactly one h1: the home tagline is never an h1 off the home view; hubs get "Learn <language>"; other pages
+//   promote the active view's first heading.
+const RESTORE_VIEWS = '<script>document.querySelectorAll("template[data-lp-view]").forEach(function(t){t.parentNode.replaceChild(t.content,t)})</script>';
+const SITE = "https://languagepath.org";
+const ORG = { "@type": "Organization", "@id": SITE + "/#organization", name: "LanguagePath", url: SITE + "/" };
+const plainTitle = t => String(t || "").replace(/\s*[|—]\s*LanguagePath\s*$/, "").trim();
+function schemaFor(r, homeActive) {
+  const segs = r.route.split("/").filter(Boolean), graph = [];
+  const crumbs = [{ name: "LanguagePath", url: SITE + "/" }];
+  if (segs.length > 1) crumbs.push({ name: segs[0] === "travel" ? "Travel phrases" : (r.langName || segs[0]), url: SITE + "/" + segs[0] });
+  crumbs.push({ name: segs.length === 1 && homeActive && r.langName ? r.langName : (plainTitle(r.title) || segs[segs.length - 1]), url: SITE + r.route });
+  graph.push({ "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })) });
+  if (segs.length === 1 && homeActive && r.langName) graph.push({ "@type": "Course", "@id": SITE + r.route + "#course", name: `Learn ${r.langName} free`, description: r.desc, url: SITE + r.route,
+    provider: ORG, isAccessibleForFree: true, inLanguage: "en", about: r.langName,
+    offers: { "@type": "Offer", category: "Free", price: 0, priceCurrency: "USD" },
+    hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online" } });
+  return `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}</script>`;
+}
+function seoPost(r, h) {
+  const homeActive = /<section class="view active" id="view-home">/.test(h);
+  if (homeActive && r.langName) h = h.replace(/(<h1 class="t" style="margin:6px 0 10px">)Figure it out\. Say it\. (<em>Remember it\.<\/em><\/h1>)/, (m, a, b) => `${a}Learn ${escText(r.langName)}: figure it out, say it, ${b.replace("Remember", "remember")}`);
+  if (!homeActive) h = h.replace(/<h1 class="t" style="margin:6px 0 10px">([\s\S]*?)<\/h1>/, '<p class="t" style="margin:6px 0 10px">$1</p>');
+  h = h.replace(/(<section class="view" id="view-[a-z0-9-]+">)([\s\S]*?)(<\/section>)/g, (all, a, inner, c) => inner.trim() ? `${a}<template data-lp-view>${inner}</template>${c}` : all);
+  if (h.includes("<template data-lp-view>")) h = h.replace(/<script src="\/assets\/v\/data\./, m => RESTORE_VIEWS + m);
+  const visible = h.replace(/<template data-lp-view>[\s\S]*?<\/template>/g, "");
+  h = h.replace("</head>", () => schemaFor(r, homeActive) + "</head>");
+  if (!/<h1[\s>]/.test(visible)) h = h.replace(/(<section class="view active" id="view-[a-z0-9-]+">[\s\S]*?)<h2( class="vtitle")?([^>]*)>([\s\S]*?)<\/h2>/, (m, pre, vt, rest, txt) => `${pre}<h1 class="${vt ? "vtitle" : "lp-ph1"}"${rest}>${txt}</h1>`);
+  return h;
+}
+
 (async () => {
   if (!CHROME) { console.error("No Chrome found; set CHROME_PATH"); process.exit(1); }
   fs.rmSync(dist, { recursive: true, force: true }); fs.mkdirSync(dist, { recursive: true });
   // copy static assets (everything the site serves) into dist/
-  const skip = new Set(["dist", "private", "tools", "docs", "netlify", "node_modules", ".git", ".github", "guide", "README.md", ".gitignore", ".env.example", "package.json", "package-lock.json", "netlify.toml"]);
+  const skip = new Set(["dist", "private", "tools", "docs", "netlify", "node_modules", ".git", ".github", "guide", "README.md", ".gitignore", ".env.example", "package.json", "package-lock.json", "netlify.toml",
+    // leftovers from the old Next.js version of the site: not part of the static site, never publish them
+    "src", "prisma", "public", "scripts", "next.config.ts", "tsconfig.json", "eslint.config.mjs", "postcss.config.mjs", "vitest.config.ts"]);
   (function cp(src, dst) {
     for (const e of fs.readdirSync(src, { withFileTypes: true })) {
       if (skip.has(e.name) && src === root) continue;
@@ -165,9 +200,14 @@ function build(route, m) {
     return { packs, curated: JSON.parse(JSON.stringify(CURATED)), travel: JSON.parse(JSON.stringify(TRAVEL)), lifelines, hears, trip: JSON.parse(JSON.stringify(TP_LANG_TRIP)), programs: Object.fromEntries(Object.entries(TP_PROGRAMS).map(([k, v]) => [k, v.link])), labels: Object.fromEntries(Object.entries(TP_PROGRAMS).map(([k, v]) => [k, v.label])), gocity: [...TP_GOCITY] }; });
   await browser.close(); srv.close();
 
+  // Own descriptions for the city travel pages (they used to inherit the homepage text plus a path suffix).
+  const CITY_LANG = { istanbul: "Turkish", madrid: "Spanish", barcelona: "Spanish", lisbon: "Portuguese", beijing: "Mandarin Chinese", shanghai: "Mandarin Chinese", dubai: "Arabic", "abu-dhabi": "Arabic" };
+  for (const r of report) { const cm = r.route.match(/^\/travel\/[a-z-]+\/([a-z-]+)$/); if (!cm || !CITY_LANG[cm[1]]) continue;
+    const city = cm[1].split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
+    r.desc = `Free ${CITY_LANG[cm[1]]} phrases for ${city}: what to say at the airport, in taxis, hotels, restaurants and shops, with pronunciation and practice. No sign-up.`; }
   for (const r of report) if (r.route === "/travel") { r.title = "Travel phrases by city — speak the local language | LanguagePath"; r.desc = "Free pocket phrase guides for travellers: the sentences you actually need in Dubai, Istanbul, Lisbon, Madrid, Beijing and more, with pronunciation. No sign-up."; }
   // QA: hand-written distinct titles for app views that share a screen
-  const TITLE_OVERRIDE = { "/path": "Your learning path — step-by-step language plan | LanguagePath", "/voyage": "Language voyage map — explore the world's languages | LanguagePath" };
+  const TITLE_OVERRIDE = { "/path": "Your learning path — step-by-step language plan | LanguagePath", "/voyage": "Language voyage map: explore world languages | LanguagePath" };
   for (const r of report) if (TITLE_OVERRIDE[r.route]) r.title = TITLE_OVERRIDE[r.route];
   // Prefer curated topic titles/descriptions; then make every title unique.
   for (const r of report) if (r.curated && r.curated.title && !r.route.startsWith("/travel")) { r.title = r.curated.title + " — LanguagePath"; if (r.curated.meta) r.desc = r.curated.meta; }
@@ -196,6 +236,7 @@ function build(route, m) {
     if (tm && TL[tm[2]]) { const L = TL[tm[2]], sub = ("guide_travel_" + tm[1] + "_" + tm[2]).replace(/-/g, "_"), anchor = '<h2 class="vtitle">🧠 How this works';
       const box = `<aside class="lp-tutor-slot" style="margin:18px 0;padding:12px 14px;border:1px solid #d9e1ec;border-radius:12px"><b>Practise ${L} with a real tutor before your trip</b><br>Book 1-to-1 ${L} lessons on italki and arrive ready to order, ask directions and bargain. <a href="https://www.italki.com/affshare?ref=af34057391" target="_blank" rel="sponsored nofollow noopener" onclick="tpClick('italki','${sub}')">Find a ${L} tutor on italki</a><p class="disc" style="font-size:12px;margin:6px 0 0">This is a partner link. LanguagePath may earn a commission if you book through it, at no extra cost to you.</p></aside>`;
       if (!outH.includes(anchor)) throw new Error("italki anchor missing on " + r.route); outH = outH.replace(anchor, box + anchor); }
+    if (r.route !== "/") outH = seoPost(r, outH);
     fs.writeFileSync(out, outH);
   }
   // Real 404 page (static, no app boot so it never renders a fake page)
@@ -225,6 +266,14 @@ function build(route, m) {
     for (const v of APP_VIEWS) if (!fs.existsSync(path.join(dist, lang, v + ".html"))) rules.push(`/${lang}/${v}  /${lang}.html  200`);
     const max = Math.max(n, 40);
     for (let k = 1; k <= max; k++) rules.push(`/${lang}/lesson-${k}  /${lang}/lessons.html  200`);
+  }
+  // Two-letter language codes people type (/de, /es, /ja ...) go to the course hub; existing routes always win.
+  const ISO = { es: "spanish", zh: "mandarin", ar: "arabic", fr: "french", de: "german", pt: "portuguese", te: "telugu", fa: "farsi", bn: "bengali", nl: "dutch", el: "greek", gu: "gujarati", he: "hebrew", hi: "hindi", id: "indonesian", it: "italian", ja: "japanese", kn: "kannada", ko: "korean", ms: "malay", mr: "marathi", pl: "polish", pa: "punjabi", ro: "romanian", ru: "russian", sw: "swahili", sv: "swedish", ta: "tamil", th: "thai", uk: "ukrainian", ur: "urdu", vi: "vietnamese", tl: "tagalog", jv: "javanese", ha: "hausa", my: "burmese", az: "azerbaijani", am: "amharic", ne: "nepali", sr: "serbian", si: "sinhala", km: "khmer", lo: "lao", hu: "hungarian", zu: "zulu", cs: "czech", bg: "bulgarian", hy: "armenian", ka: "georgian", so: "somali", yo: "yoruba", ig: "igbo", ca: "catalan", fi: "finnish", da: "danish", no: "norwegian", ml: "malayalam", or: "odia", ps: "pashto", uz: "uzbek", om: "oromo", su: "sundanese", ku: "kurdish", af: "afrikaans", kk: "kazakh", sk: "slovak", be: "belarusian" };
+  rules.push("# Two-letter language codes -> course hub");
+  for (const [code, slug] of Object.entries(ISO)) {
+    if (!fs.existsSync(path.join(dist, slug + ".html"))) continue;
+    if (fs.existsSync(path.join(dist, code + ".html")) || fs.existsSync(path.join(dist, code)) || fs.existsSync(path.join(root, code))) continue;
+    rules.unshift(`/${code}/*  /${slug}/:splat  301`); rules.unshift(`/${code}  /${slug}  301`);
   }
   fs.writeFileSync(path.join(dist, "_redirects"), rules.join("\n") + "\n");
   fs.writeFileSync(path.join(dist, "prerender-report.json"), JSON.stringify(report.map(({ viewHTML, curated, guide, ...r }) => r), null, 1));

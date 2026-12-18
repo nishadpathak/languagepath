@@ -29,8 +29,8 @@ TIPS = [
 def page(slug):
     name, native, bcp, d, script = LANGS[slug]
     url = f"https://languagepath.org/learn-english/{slug}/"
-    t = f"English for Gulf workers — for {name} speakers: work, housing, bank, clinic and visa phrases | LanguagePath"
-    desc = f"Free English phrases for {name} speakers working in the Gulf: workplace, housing, bank, clinic, transport, salary and visa office — with {name} translation and English pronunciation written in {script} script."
+    t = f"English for Gulf workers, for {name} speakers | LanguagePath"
+    desc = f"Free English phrases for {name} speakers working in the Gulf: work, housing, bank, clinic, salary and visa office, with {name} translation and pronunciation."
     ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": f"English for Gulf workers ({name} speakers)", "inLanguage": ["en", bcp], "teaches": "English", "educationalLevel": "Beginner", "isAccessibleForFree": True, "dateModified": UPDATED, "url": url, "publisher": {"@type": "Organization", "name": "LanguagePath"}}
     b = [head(t, desc, url, '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>")]
     b.append(f'<p class="disc"><a href="/learn-english/">Learn English</a> › For {E(name)} speakers</p><h1>English for Gulf workers — for {E(name)} speakers</h1><p class="disc">Last updated {UPD_TXT}</p>')
@@ -52,8 +52,8 @@ def page(slug):
 def hub():
     hub_updated, hub_updated_txt = "2026-12-08", "8 December 2026"
     url = "https://languagepath.org/learn-english/"
-    t = "Learn English for work in the Gulf — free phrases in Hindi, Urdu, Tagalog, Bengali and Arabic | LanguagePath"
-    d = "Free English phrases for people working in the UAE, Saudi Arabia and the Gulf, explained in Hindi, Urdu, Tagalog, Bengali and Arabic: work, housing, bank, clinic, transport, salary and visa office."
+    t = "Learn English for work in the Gulf: free phrases | LanguagePath"
+    d = "Free English phrases for work in the UAE and the Gulf, explained in Hindi, Urdu, Tagalog, Bengali and Arabic: work, housing, bank, clinic and visa office."
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Learn English for work in the Gulf", "url": url, "dateModified": hub_updated}
     b = [head(t, d, url, '<script type="application/ld+json">' + json.dumps(ld) + "</script>")]
     b.append(f'<h1>Learn English for work in the Gulf</h1><p class="disc">Last updated {hub_updated_txt}</p><p class="lead">Free, practical English for your first months working in the UAE, Saudi Arabia and the rest of the Gulf. Choose your language: every page has {len(EN)} everyday sentences with the meaning in your language and the English pronunciation written in your own script.</p><ul class="hub">')

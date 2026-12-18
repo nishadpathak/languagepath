@@ -46,6 +46,7 @@
 </style>
 <script>(function(){try{var t=localStorage.getItem("theme")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Privacy Policy — LanguagePath", "url": "https://languagepath.org/privacy.html", "description": "How LanguagePath handles your data: it's stored only in your own browser, has no accounts, and loads advertising only after you consent.", "isPartOf": {"@type": "WebSite", "name": "LanguagePath", "url": "https://languagepath.org/"}, "publisher": {"@type": "Organization", "name": "LanguagePath", "url": "https://languagepath.org/"}}</script>
 </head>
 <body>
 <header class="lp-site"><div class="lp-htop"><a href="/" aria-label="LanguagePath home"><img class="logo" src="/logo-header-light.png" alt="LanguagePath" height="40"></a><button class="themebtn" id="themeBtn" type="button" aria-label="Toggle light or dark mode" onclick="var r=document.documentElement,t=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',t);try{localStorage.setItem('theme',t)}catch(e){};this.textContent=t==='light'?'🌙':'☀️';document.querySelector('.lp-htop .logo').src=t==='dark'?'/logo-header-light.png':'/logo-header.png'">☀️</button></div><nav class="lp-nav" aria-label="Site"><a href="/">Home</a><a href="/learn">Languages</a><a href="/travel">Travel phrases</a><a href="/events/visiting/">Trade-show guides</a><a href="/learn-english/">Learn English</a><a href="/about.html">About</a><a href="/contact.html">Contact</a></nav></header>
@@ -53,18 +54,18 @@
 <main>
   <a class="back" href="/">← Back to LanguagePath</a>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: 20 October 2026</p>
+  <p class="updated">Last updated: 18 December 2026</p>
 
   <p>LanguagePath is a free language-learning web app. This page explains, plainly, what happens to your data.</p>
 
   <h2>The short version</h2>
-  <p>LanguagePath has no accounts and no sign-up. Your lesson progress lives only in your own browser. Outside services are used only where described below: Stripe for payments, OpenRouter for the optional AI practice chat, Google (AdSense ads and Google Analytics, only after you consent) and affiliate partners when you click their links.</p>
+  <p>LanguagePath has no accounts and no sign-up. Your lesson progress lives only in your own browser. Outside services are used only where described below: Stripe for payments, OpenRouter for the optional AI practice chat, Google (AdSense ads only after you consent, and Google Analytics as described below) and affiliate partners when you click their links.</p>
 
   <h2>What we store, and where</h2>
   <p>Everything LanguagePath needs to remember about you — which lessons you've finished, your streak, your saved phrases, your optional name and the languages you already speak — is saved using your browser's <b>local storage</b>, on your own device. Your learning progress is never uploaded to our server. If you buy Pro or a pack, your licence key is also saved in local storage so the browser stays unlocked. Clearing your browser data or using "Export progress" / "Import progress" (in the Hub tab) is the only way this data moves anywhere.</p>
 
   <h2>Advertising (Google AdSense)</h2>
-  <p>This site is free and ad-supported. On your first visit you'll see a short consent banner: <b>Accept ads</b> loads Google AdSense; <b>Reject</b> loads nothing and hides the banner. Your choice is remembered in your browser (local storage). If you accept, Google and its advertising partners may use cookies or similar identifiers on your device to:</p>
+  <p>This site is free and ad-supported. On your first visit you'll see a short consent banner: <b>Accept ads</b> loads Google AdSense; <b>Reject</b> loads no ads and hides the banner (see Analytics below for the cookie-free count). Your choice is remembered in your browser (local storage). If you accept, Google and its advertising partners may use cookies or similar identifiers on your device to:</p>
   <ul>
     <li>Serve ads based on your prior visits to this or other websites</li>
     <li>Measure ad performance</li>
@@ -78,7 +79,7 @@
   <p>Some language pages also show a tutor link to italki, an affiliate partner. It carries only a referral code; italki's own privacy policy and cookies apply once you are on their site.</p>
 
   <h2>Analytics</h2>
-  <p>If you accept the consent banner, LanguagePath loads Google Analytics 4 (with IP anonymisation) to count page views and anonymous events such as "lesson opened" or "affiliate link clicked". Google Analytics sets cookies (for example <code>_ga</code>) on your device. If you reject, it is not loaded. Cloudflare Web Analytics is supported by the code but is not turned on for this site.</p>
+  <p>LanguagePath uses Google Analytics 4 (with IP anonymisation) to count page views and anonymous events such as "lesson opened" or "affiliate link clicked". It runs in Google's consent mode. Until you accept the consent banner, and if you reject it, Google Analytics sets no cookies and stores nothing on your device: it only sends a cookie-free signal that a page or event happened, with no ad data. If you accept, Google Analytics may also set cookies (for example <code>_ga</code>) on your device. Cloudflare Web Analytics is supported by the code but is not turned on for this site.</p>
 
   <h2 id="payments">Payments (Stripe)</h2>
   <p>Purchases of LanguagePath Pro and phrase packs are handled by Stripe on Stripe's own checkout pages. Your card details go directly to Stripe; <strong>LanguagePath never sees or stores your card number</strong>. When a payment completes, Stripe tells our server, and we keep a small purchase record — the Stripe checkout session ID, what you bought, the subscription status and expiry, and the email address you gave Stripe — so we can issue and check your licence key, renew or end Pro, and answer support requests. This record is stored in our hosting provider's (Netlify) storage. Stripe's own privacy policy applies to the data Stripe processes.</p>

@@ -46,6 +46,7 @@ const card = (lang) => `<section class="card lp-speak" style="margin:16px auto;m
 const page = (url, title, desc, body) => `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${E(title)}</title><meta name="description" content="${E(desc)}"><meta name="author" content="LanguagePath"><meta name="robots" content="index,follow">
 <link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="LanguagePath"><meta property="og:title" content="${E(title)}"><meta property="og:description" content="${E(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${ORIGIN}/og-image.png">
+<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "LearningResource", name: title.replace(/\s*[—|]\s*LanguagePath$/, ""), description: desc, url, inLanguage: "en", isAccessibleForFree: true, learningResourceType: "Study plan", publisher: { "@type": "Organization", name: "LanguagePath", url: ORIGIN + "/" } }).replace(/</g, "\\u003c")}</script>
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/assets/v/${css}"><script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme")||"dark")}catch(e){}</script></head>
 <body><header style="padding:12px 16px"><a href="/" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none"><img src="/logo-header.png" alt="LanguagePath" width="36" height="36"><strong>LanguagePath</strong></a></header>
 <main id="main" style="max-width:760px;margin:0 auto;padding:0 16px 40px">${body}</main>
@@ -76,4 +77,23 @@ urls.push(su);
 const smF = path.join(dist, "sitemap.xml"), today = new Date().toISOString().slice(0, 10);
 let sm = fs.readFileSync(smF, "utf8").replace(/\s*<url><loc>[^<]*(after-the-app|speak-daily)\/<\/loc>[\s\S]*?<\/url>/g, "");
 fs.writeFileSync(smF, sm.replace("</urlset>", urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n") + "\n</urlset>"));
+// llms.txt: a plain map of the site for AI assistants and answer engines.
+{ const report = JSON.parse(fs.readFileSync(path.join(dist, "prerender-report.json"), "utf8"));
+  const T = r => String(r.title || "").replace(/\s*[—|]\s*LanguagePath\s*$/, "");
+  const line = (u, t, d) => `- [${t}](${ORIGIN}${u})${d ? ": " + d : ""}`;
+  const travel = report.filter(r => !r.error && /^\/travel\/[a-z-]+\/[a-z-]+$/.test(r.route)).map(r => line(r.route, T(r), r.desc));
+  const sub = (dir, re) => { const d = path.join(dist, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter(x => fs.existsSync(path.join(d, x, "index.html"))).map(x => {
+    const h = fs.readFileSync(path.join(d, x, "index.html"), "utf8"); return line(`/${dir}/${x}/`, ((h.match(/<title>([^<]*)<\/title>/) || [])[1] || x).replace(/\s*[—|]\s*LanguagePath\s*$/, "").replace(/&amp;/g, "&"), ""); }) : []; };
+  const out = ["# LanguagePath", "",
+    "> LanguagePath is a free language trainer with full beginner courses in about 70 languages. Learners build real sentences themselves, say them aloud, then reveal and check the answer. No account is needed, and the core courses are free. An optional Pro plan adds extra practice tools.", "",
+    "Each course hub has lessons, topic phrase lists (numbers, greetings, food, directions and more), pronunciation, listening practice and an A2 to B2 roadmap.", "",
+    "## Courses", ...langs.sort((a, b) => a.name.localeCompare(b.name)).map(L => line(`/${L.code}`, `Learn ${L.name} free`, `lessons, topic phrases, pronunciation and practice; roadmap at ${ORIGIN}/${L.code}/after-the-app/`)), "",
+    "## Travel phrases by city", line("/travel", "Travel phrases by city", "pocket phrase guides for travellers"), ...travel, "",
+    "## Trade show visitor guides", line("/events/visiting/", "Trade show visitor guides", "venue tips, etiquette and phrases for business visitors"), ...sub("events/visiting"), "",
+    "## English for work in the Gulf", line("/learn-english/", "Learn English for work in the Gulf", ""), ...sub("learn-english"), "",
+    "## Tools and practice", line("/speak-daily/", "Daily speak-out-loud prompt", "a new speaking prompt every day with a 60-second timer"), line("/tef-grader/", "TEF and TCF Canada writing and speaking practice", "AI feedback on practice tasks; not an official score"), line("/business-travel-kit/", "Business Travel Kit for the Gulf, China and India", "printable phrase kit"), "",
+    "## About", line("/about.html", "About LanguagePath", "who runs the site and the editorial approach"), line("/pro.html", "LanguagePath Pro", "optional paid plan; core lessons stay free"), line("/pro-faq.html", "Pro FAQ", ""), line("/contact.html", "Contact", ""), line("/privacy.html", "Privacy", ""), line("/terms.html", "Terms", ""), "",
+    "## Optional", "- [Sitemap](" + ORIGIN + "/sitemap.xml)", ""];
+  fs.writeFileSync(path.join(dist, "llms.txt"), out.join("\n"));
+  console.log(`LLMS.TXT: ${out.filter(l => l.startsWith("- [")).length} links`); }
 console.log(`EXTRA PAGES: ${langs.length} after-the-app roadmaps, /speak-daily/, prompt card on ${langs.length} hubs`);

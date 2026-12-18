@@ -53,7 +53,7 @@ function serve() { return new Promise(res => { const s = http.createServer((q, r
         .replace(/<meta name="robots" content="[^"]*">/, `<meta name="robots" content="${indexable ? "index,follow" : "noindex,follow"}">`)
         .replace(/<h1 class="t" style="margin:6px 0 10px">([\s\S]*?)<\/h1>/, '<p class="t" style="margin:6px 0 10px">$1</p>')
         .replace(/<div id="lessonHome"[^>]*>/, m => m + art);
-      h = h.replace(/(<div id="lessonHome"[^>]*>[\s\S]*?<\/article>)\s*<h2 class="vtitle">[^<]*<\/h2>/, "$1");
+      h = h.replace(/(<div id="lessonHome"[^>]*>[\s\S]*?<\/article>)\s*<h[12] class="vtitle"[^>]*>[^<]*<\/h[12]>/, "$1");
       fs.writeFileSync(path.join(dist, code, `lesson-${L.id}.html`), h); n++;
       if (indexable) smAdd.push(url); else thin++;
     }
