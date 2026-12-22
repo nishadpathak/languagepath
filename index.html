@@ -1377,6 +1377,7 @@
   .reslink .go{margin-left:auto;color:var(--blue);font-size:13px}
   .todo{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-weight:600;font-size:14px;transition:.12s}
   .todo:hover{border-color:var(--accent);transform:translateX(3px)}
+  a.todo{display:inline-block;color:var(--txt);text-decoration:none;box-sizing:border-box;max-width:100%}
   .day-gridless{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:480px){.day-gridless{grid-template-columns:1fr}}
   .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
@@ -4033,7 +4034,7 @@ const travelSituations=[
   {t:"🏨 Checking into your hotel",f:"listen"},
   {t:"☕ Ordering food & drinks",f:"build"},
   {t:"💳 Paying & prices",f:"build"},
-  {t:"🗺️ Asking directions",f:"reallife"},
+  {id:"directions",t:"🗺️ Asking directions",f:"reallife"},
   {t:"🛍️ Shopping",f:"build"},
   {t:"🆘 Getting help",f:"listen"}];
 function renderTravel(){
@@ -4042,10 +4043,13 @@ function renderTravel(){
     const c=TRAVEL.find(x=>x.country===travelDest.country); const city=(c.cities||[]).find(z=>z.slug===travelDest.slug);
     document.title="Speak "+c.langName+" in "+travelDest.name+" — LanguagePath";
     const lifelines=cityLifelines(c.lang);
-    const steps=travelSituations.map((s,i)=>`<button class="todo" onclick="travelGo('${c.lang}','${travelFeatureFor(c.lang,s.f)}')">${i+1}. ${s.t}</button>`).join("");
+    const madrid=travelDest.slug==="madrid"&&c.lang==="spanish";
+    const directionsReply=madrid?`<details class="card" id="madrid-directions-replies"><summary>What if the answer comes too fast?</summary><p>Look for one direction word first.</p><dl><dt lang="es">Todo recto</dt><dd>Straight ahead</dd><dt lang="es">A la derecha</dt><dd>To the right</dd><dt lang="es">A la izquierda</dt><dd>To the left</dd></dl><p>Missed it? Say <span lang="es">«Más despacio, por favor»</span> (Slower, please).</p></details>`:"";
+    const steps=travelSituations.map((s,i)=>madrid&&s.id==="directions"?`<a class="todo" href="/spanish/lesson-19">${i+1}. ${s.t}</a>`:`<button class="todo" onclick="travelGo('${c.lang}','${travelFeatureFor(c.lang,s.f)}')">${i+1}. ${s.t}</button>`).join("");
     sec.innerHTML=`<nav class="crumbs" aria-label="breadcrumb"><a href="/travel" style="color:var(--accent);text-decoration:none">Travel</a> <span class="sep">›</span> <span style="color:var(--muted)">${c.flag} ${travelDest.name}</span></nav>
       <div class="hero"><span class="k">Travel with LanguagePath</span><h1 class="t" style="margin:2px 0 6px">Speak ${c.langName} in ${travelDest.name}</h1><div class="d">Prepare for the conversations you'll actually have in ${travelDest.name} — from the airport and hotel to cafés and taxis.</div></div>
       <div class="card"><h3>${travelDest.name} speaking path</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Tap a situation to practise it with LanguagePath.</p>${steps}</div>
+      ${directionsReply}
       <div class="card"><h3>What you'll hear</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">You say something — here's what you might hear back.</p>${cityHears(c.lang).map(h=>`<div class="vrow"><div class="tr">${h.t}</div><div class="pr">${h.pr}</div><div class="en">${h.en}</div></div>`).join("")}<p style="color:var(--muted);font-size:11.5px;margin-top:8px">Pronunciations are simplified, English-friendly guides — tap a phrase to hear it.</p></div>
       <div class="card"><h3>Conversation lifelines</h3><div class="wordsbox">${lifelines.map(l=>`<button class="wchip" onclick="speak('${esc(l.t)}')"><b>${l.t}</b><span>${l.en}</span><span class="wchip-pr">${l.pr}</span></button>`).join("")}</div></div>
       ${tpTripCard({where:travelDest.name,country:c.country,lang:c.lang,langName:c.langName,sub:"travel_"+c.slug+"_"+travelDest.slug,extra:["transfers","carrental","audiotours","luggage","esim2"].concat(TP_GOCITY.has(travelDest.slug)?["citypass"]:[])})}
