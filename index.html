@@ -1215,6 +1215,10 @@
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
   .ltile,.audiochip,.todo,.wchip{text-align:left}
   .ltile{width:100%}
+  .travel-play{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .travel-play .btn{min-height:44px}
+  .travel-audio-status{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .travel-audio-status:empty{margin:0}
   .wchip{display:block}
   .wchip-pr{color:var(--gold);font-size:11px;font-style:italic;display:block}
   /* skip-to-content link (visible only on keyboard focus) */
@@ -2894,11 +2898,13 @@ function pickVoiceFor(lang){
   cands.sort((a,b)=>{const f=femaleScore(b)-femaleScore(a);if(f)return f;return (a.localService===false?-1:0)-(b.localService===false?-1:0);});
   const v=cands[0]||null; if(v)_voiceCache[lang]=v; return v;
 }
-function speak(text,slow,lang){
-  if(!('speechSynthesis' in window))return;
+function speak(text,slow,lang,options){
+  if(!('speechSynthesis' in window)){ if(options)options.unavailable(); return; }
   speechSynthesis.cancel();
   const L=lang||activeTTS||"tr-TR";
-  const v=voiceForSpeak(L);
+  const exact=options?.preferLocale && speechSynthesis.getVoices().find(voice=>voice.lang?.toLowerCase()===L.toLowerCase());
+  const v=exact||voiceForSpeak(L);
+  if(!v && options){ options.unavailable(); return; }
   if(!v){ const w=document.getElementById("voicewarn"); if(w){ w.textContent="Speech playback is not available in this browser for this language, so it will not play the wrong sound. You can continue the lesson normally: read the pronunciation under each word, or enable a "+PACKS[activeLang].name+" voice in system/Chrome settings."; w.style.display="block"; setTimeout(()=>{w.style.display="none";},4600);} return; }   // no voice for this language
   const u=new SpeechSynthesisUtterance(text);
   u.lang=L;
@@ -2908,6 +2914,7 @@ function speak(text,slow,lang){
   if(L.slice(0,2)==="ar"&&!slow)u.rate=0.88;
   u.pitch=1.05;                    // slightly higher = warmer/female feel
   u.volume=1;
+  if(options)u.onerror=e=>{if(e.error!=="canceled"&&e.error!=="interrupted")options.unavailable();};
   speechSynthesis.speak(u);
 }
 function esc(s){return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;");}
@@ -4042,12 +4049,16 @@ function renderTravel(){
     const c=TRAVEL.find(x=>x.country===travelDest.country); const city=(c.cities||[]).find(z=>z.slug===travelDest.slug);
     document.title="Speak "+c.langName+" in "+travelDest.name+" — LanguagePath";
     const lifelines=cityLifelines(c.lang);
+    const locale=c.lang==="spanish"?"es-ES":PACKS[c.lang].tts;
     const steps=travelSituations.map((s,i)=>`<button class="todo" onclick="travelGo('${c.lang}','${travelFeatureFor(c.lang,s.f)}')">${i+1}. ${s.t}</button>`).join("");
     sec.innerHTML=`<nav class="crumbs" aria-label="breadcrumb"><a href="/travel" style="color:var(--accent);text-decoration:none">Travel</a> <span class="sep">›</span> <span style="color:var(--muted)">${c.flag} ${travelDest.name}</span></nav>
       <div class="hero"><span class="k">Travel with LanguagePath</span><h1 class="t" style="margin:2px 0 6px">Speak ${c.langName} in ${travelDest.name}</h1><div class="d">Prepare for the conversations you'll actually have in ${travelDest.name} — from the airport and hotel to cafés and taxis.</div></div>
       <div class="card"><h3>${travelDest.name} speaking path</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Tap a situation to practise it with LanguagePath.</p>${steps}</div>
-      <div class="card"><h3>What you'll hear</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">You say something — here's what you might hear back.</p>${cityHears(c.lang).map(h=>`<div class="vrow"><div class="tr">${h.t}</div><div class="pr">${h.pr}</div><div class="en">${h.en}</div></div>`).join("")}<p style="color:var(--muted);font-size:11.5px;margin-top:8px">Pronunciations are simplified, English-friendly guides — tap a phrase to hear it.</p></div>
-      <div class="card"><h3>Conversation lifelines</h3><div class="wordsbox">${lifelines.map(l=>`<button class="wchip" onclick="speak('${esc(l.t)}')"><b>${l.t}</b><span>${l.en}</span><span class="wchip-pr">${l.pr}</span></button>`).join("")}</div></div>
+      <div class="card" data-travel-audio><h3>What you'll hear</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Try a reply at normal or slow speed. Playback uses a voice available on your device.</p>
+        ${cityHears(c.lang).map(h=>`<div class="vrow"><div class="tr" lang="${locale}" dir="auto">${escHtml(h.t)}</div><div class="pr">${escHtml(h.pr)}</div><div class="en">${escHtml(h.en)}</div>
+        <div class="travel-play">${travelAudioButton(h,locale,false)}${travelAudioButton(h,locale,true)}</div></div>`).join("")}
+        <p class="travel-audio-status" role="status"></p><p style="color:var(--muted);font-size:11.5px;margin-top:8px">Written pronunciations are simplified guides.</p></div>
+      <div class="card" data-travel-audio><h3>Conversation lifelines</h3><div class="wordsbox">${lifelines.map(l=>`<button type="button" class="wchip" data-tts-locale="${locale}" onclick="playTravelPhrase(this)"><b lang="${locale}" dir="auto">${escHtml(l.t)}</b><span>${escHtml(l.en)}</span><span class="wchip-pr">${escHtml(l.pr)}</span></button>`).join("")}</div><p class="travel-audio-status" role="status"></p></div>
       ${tpTripCard({where:travelDest.name,country:c.country,lang:c.lang,langName:c.langName,sub:"travel_"+c.slug+"_"+travelDest.slug,extra:["transfers","carrental","audiotours","luggage","esim2"].concat(TP_GOCITY.has(travelDest.slug)?["citypass"]:[])})}
       <button class="btn" onclick="travelStart('${c.lang}')">▶ Start your ${travelDest.name} speaking path</button>
       <div class="row-btns" style="margin-top:10px"><button class="btn ghost" onclick="go('voyage')">Play Path</button></div>`;
@@ -4062,6 +4073,25 @@ function renderTravel(){
     ${tpTripCard({where:null,country:null,lang:null,langName:null,sub:"travel_landing",extra:["transfers","carrental"]})}`;
   try{track("travel_page_viewed","landing");}catch(e){}
   window.scrollTo(0,0);
+}
+// Read the phrase from the rendered text; the destination chooses the voice
+// independently of whatever course is currently open.
+function travelAudioButton(phrase,locale,slow){
+  const label=slow?"Play slowly":"Play";
+  const description=escHtml(phrase.en).replace(/"/g,"&quot;");
+  return `<button type="button" class="btn ghost" data-tts-locale="${locale}" data-slow="${slow}" aria-label="${label}: ${description}" onclick="playTravelPhrase(this)">${label}</button>`;
+}
+function playTravelPhrase(button){
+  const phrase=button.classList.contains("wchip")?button.querySelector("b"):button.closest(".vrow")?.querySelector(".tr");
+  const notice=button.closest("[data-travel-audio]")?.querySelector('[role="status"]');
+  if(!phrase||!notice)return;
+  notice.textContent="";
+  const request=Symbol();
+  notice.travelAudioRequest=request;
+  speak(phrase.textContent,button.dataset.slow==="true",button.dataset.ttsLocale,{
+    preferLocale:true,
+    unavailable:()=>{if(notice.travelAudioRequest===request)notice.textContent="Audio is not available for this language on this device. Use the written pronunciation below the phrase.";}
+  });
 }
 // Each entry is {t: target-language text, pr: pronunciation guide, en: English gloss} — the render
 // code in renderTravel() reads .t/.pr/.en, so this MUST stay objects, not bare [t,pr,en] arrays.
