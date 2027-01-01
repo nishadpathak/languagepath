@@ -49,6 +49,7 @@ Output exactly these sections with these Markdown headings:
 (one concrete practice tip)`;
 
 export default async function handler(req, context) {
+  if (process.env.LP_TEF_LIVE !== "1") return new Response("Not found", { status: 404 }); // paid grader held until the owner approves the launch
   if (req.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
   let b; try { b = await req.json(); } catch (e) { return Response.json({ error: "Bad JSON" }, { status: 400 }); }
   const mode = b.mode === "orale" ? "orale" : "ecrite";
