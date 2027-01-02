@@ -93,6 +93,7 @@ header.lp-site .themebtn{color:#fff;background:#0f1522}
 header .htop .logo,header.lp-site .lp-htop .logo{content:url(/icons/languagepath-on-dark.svg);width:auto!important;height:34px!important;max-width:62vw;border-radius:0;box-shadow:none;background:none}
 header .brandbtn{background:none!important;box-shadow:none!important}
 .btn:not(.ghost),.btn.pri{box-shadow:0 8px 30px rgba(240,138,10,.28)!important;color:#0a0f1a!important}
+#exercise .btn:not(.pri),#access .btn{color:var(--txt)!important;box-shadow:none!important}
 .lp-hero{--txt:#eef4fb;--muted:#b8c2d6;--line:#2a3650;--glass:rgba(255,255,255,.06);--gold:#ffc04d;color:#eef4fb;width:min(1120px,94vw);margin-left:50%!important;transform:translateX(-50%);box-sizing:border-box;min-height:520px;padding:44px 43% 40px 36px!important;background:#080c15!important;border-color:#1f293d!important}
 .lp-hero>*{position:relative;z-index:1}
 .lp-hero>.lp-art{position:absolute;z-index:0;right:0;top:0;bottom:0;width:43%;pointer-events:none;display:flex;align-items:center}
