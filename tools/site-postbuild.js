@@ -93,18 +93,18 @@ header.lp-site .themebtn{color:#fff;background:#0f1522}
 header .htop .logo,header.lp-site .lp-htop .logo{content:url(/icons/languagepath-on-dark.svg);width:auto!important;height:34px!important;max-width:62vw;border-radius:0;box-shadow:none;background:none}
 header .brandbtn{background:none!important;box-shadow:none!important}
 .btn:not(.ghost),.btn.pri{box-shadow:0 8px 30px rgba(240,138,10,.28)!important;color:#0a0f1a!important}
-.lp-hero{--txt:#eef4fb;--muted:#b8c2d6;--line:#2a3650;--glass:rgba(255,255,255,.06);--gold:#ffc04d;color:#eef4fb;width:min(1120px,94vw);margin-left:50%!important;transform:translateX(-50%);box-sizing:border-box;min-height:520px;padding:44px 44% 40px 36px!important;background:#080c15!important;border-color:#1f293d!important}
+.lp-hero{--txt:#eef4fb;--muted:#b8c2d6;--line:#2a3650;--glass:rgba(255,255,255,.06);--gold:#ffc04d;color:#eef4fb;width:min(1120px,94vw);margin-left:50%!important;transform:translateX(-50%);box-sizing:border-box;min-height:520px;padding:44px 43% 40px 36px!important;background:#080c15!important;border-color:#1f293d!important}
 .lp-hero>*{position:relative;z-index:1}
-.lp-hero>.lp-art{position:absolute;z-index:0;right:-2%;top:50%;width:47%;transform:translateY(-50%);pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 74%,transparent);mask-image:radial-gradient(closest-side,#000 74%,transparent);animation:lpfloat 9s ease-in-out infinite}
+.lp-hero>.lp-art{position:absolute;z-index:0;right:0;top:0;bottom:0;width:43%;pointer-events:none;display:flex;align-items:center}
+.lp-art img{width:100%;height:auto;-webkit-mask-image:radial-gradient(closest-side,#000 74%,transparent);mask-image:radial-gradient(closest-side,#000 74%,transparent)}
+.lp-art.live{display:block}
 .lp-hero .k{color:#f5a623!important}
 .lp-hero h1,.lp-hero h2,.lp-hero .t{font-size:clamp(2.1rem,3.6vw,3rem)!important;line-height:1.04!important;font-weight:800!important}
 .lp-williams{display:flex;gap:22px;align-items:center;max-width:720px;margin:16px auto;padding:18px;border:1px solid #26324a;border-radius:22px;background:linear-gradient(120deg,#101726,#0b101b);color:#eef4fb;text-align:left;box-sizing:border-box}
 .lp-williams img{width:150px;height:150px;flex:none;border-radius:16px;object-fit:cover}
-@keyframes lpfloat{50%{transform:translateY(calc(-50% - 12px))}}
-@media(max-width:820px){.lp-hero{width:auto;margin-left:0!important;transform:none;min-height:0;padding:0 18px 22px!important}.lp-hero>.lp-art{position:relative;display:block;top:0;right:0;width:100%;max-width:300px;margin:0 auto -18px;transform:none;animation:none}.lp-williams{flex-direction:column;text-align:center}}
-@media(prefers-reduced-motion:reduce){.lp-hero>.lp-art{animation:none}}
+@media(max-width:820px){.lp-hero{width:auto;margin-left:0!important;transform:none;min-height:0;padding:0 18px 22px!important}.lp-hero>.lp-art{position:relative;width:100%;height:270px;margin:0 0 12px;overflow:hidden}.lp-art img{max-width:300px;margin:0 auto}.lp-williams{flex-direction:column;text-align:center}}
 </style>`;
-const ART = '<img class="lp-art" src="/icons/island-language.webp" alt="" width="680" height="535" fetchpriority="high">';
+const ART = '<div class="lp-art"><img src="/icons/island-language.webp" alt="" width="680" height="535" fetchpriority="high"></div><script defer src="/icons/hero-scene.js"></script>';
 const WILLIAMS = '<div class="lp-williams"><img src="/icons/williams-present-627.webp" alt="Williams, a friendly ivory and amber robot" width="150" height="150" loading="lazy"><div><h3 style="margin:0 0 6px;font-size:1.35rem">Meet Williams</h3><p style="margin:0;color:#b8c2d6">Our AI assistant. Williams is coming to LanguagePath to answer your questions in your own language.</p></div></div>';
 let looked = 0;
 (function walk(d) {
