@@ -3902,7 +3902,6 @@ void main() {
 
 		void main() {
 
-			// Average four subpixel samples to preserve small, bright features.
 			vec3 direction = normalize( vWorldDirection );
 			vec3 dx = dFdx( direction ) * 0.25;
 			vec3 dy = dFdy( direction ) * 0.25;
@@ -3938,8 +3937,6 @@ void main() {
 
 		varying vec3 vWorldDirection;
 
-		// The texels of a cube map get smaller towards the edges of a face.
-		// Taps read a coarser level there, so that they do not skip texels.
 		vec3 sampleSource( vec3 tap ) {
 
 			vec3 a = abs( tap );
@@ -3963,8 +3960,6 @@ void main() {
 				vec3 tangent = normalize( cross( up, direction ) );
 				vec3 bitangent = cross( direction, tangent );
 
-				// Weight tangent-plane taps by angular Gaussian and solid angle.
-				// Uniform bounds prevent loop unrolling.
 				int radius2 = radius * radius;
 
 				for ( int i = - radius; i <= radius; i ++ ) {
@@ -3985,7 +3980,6 @@ void main() {
 						color += weight * sampleSource( row + dy );
 						weightSum += weight;
 
-						// Mirrored taps share Gaussian and solid angle weights.
 						if ( j > 0 ) {
 
 							color += weight * sampleSource( row - dy );
@@ -3999,7 +3993,6 @@ void main() {
 
 			} else {
 
-				// Wide blurs pair every texel of the source with its antipode.
 				for ( int axis = 0; axis < 3; axis ++ ) {
 
 					for ( int y = 0; y < sourceSize; y ++ ) {
@@ -4046,7 +4039,6 @@ void main() {
 
 		#include <common>
 
-		// Van der Corput radical inverse
 		float radicalInverse_VdC( uint bits ) {
 
 			bits = ( bits << 16u ) | ( bits >> 16u );
@@ -4058,7 +4050,6 @@ void main() {
 
 		}
 
-		// Hammersley sequence
 		vec2 hammersley( uint i, uint N ) {
 
 			return vec2( float( i ) / float( N ), radicalInverse_VdC( i ) );
@@ -4069,7 +4060,6 @@ void main() {
 
 			vec3 N = normalize( vWorldDirection );
 
-			// For very low roughness, just sample the environment directly
 			if ( roughness < 0.001 ) {
 
 				gl_FragColor = vec4( textureLod( envMap, N, 0.0 ).rgb, 1.0 );
@@ -4080,7 +4070,6 @@ void main() {
 			float alpha = roughness * roughness;
 			float alpha2 = alpha * alpha;
 
-			// Tangent space basis for VNDF sampling
 			vec3 up = abs( N.z ) < 0.999 ? vec3( 0.0, 0.0, 1.0 ) : vec3( 1.0, 0.0, 0.0 );
 			vec3 tangent = normalize( cross( up, N ) );
 			vec3 bitangent = cross( N, tangent );
@@ -4092,7 +4081,6 @@ void main() {
 
 				vec2 Xi = hammersley( i, GGX_SAMPLES );
 
-				// With V = N, sample the reflected direction directly.
 				float invQ = 1.0 / ( 1.0 - Xi.x + alpha2 * Xi.x );
 				float NdotL = ( 1.0 - Xi.x - alpha2 * Xi.x ) * invQ;
 
@@ -4102,12 +4090,9 @@ void main() {
 					float sinTheta = 2.0 * alpha * sqrt( Xi.x * ( 1.0 - Xi.x ) ) * invQ;
 					vec3 L = N * NdotL + ( tangent * cos( phi ) + bitangent * sin( phi ) ) * sinTheta;
 
-					// Match the source mip to the sample's solid angle. The terms
-					// independent of the sample are precomputed in lodBias.
 					float d = alpha2 * invQ;
 					float lod = max( log2( d ) + lodBias, 0.0 );
 
-					// Weight by NdotL for the split-sum approximation
 					prefilteredColor += textureLod( envMap, L, lod ).rgb * NdotL;
 					totalWeight += NdotL;
 
@@ -4139,7 +4124,6 @@ void main() {
 			vec3 prefilteredColor = vec3( 0.0 );
 			float totalWeight = 0.0;
 
-			// Pair opposite texels: only the one in N's hemisphere contributes.
 			for ( int face = 0; face < 3; face ++ ) {
 
 				for ( int y = 0; y < sourceSize; y ++ ) {
@@ -4154,8 +4138,6 @@ void main() {
 						texelDirection *= NdotL < 0.0 ? - 1.0 : 1.0;
 						NdotL = abs( NdotL ) * invDistance;
 
-						// With V = N, NdotH squared is ( 1 + NdotL ) / 2. Common factors
-						// in the GGX distribution and texel solid angle cancel when normalized.
 						float d = 1.0 + alpha2 + ( alpha2 - 1.0 ) * NdotL;
 						float weight = NdotL * invDistance * invDistance * invDistance / ( d * d );
 
@@ -4191,7 +4173,6 @@ void main() {
 			vec3 tangent = normalize( cross( up, outputDirection ) );
 			vec3 bitangent = cross( outputDirection, tangent );
 
-			// Truncate the kernel at three standard deviations or at the antipode.
 			float thetaMax = min( 3.0 * sigma, PI );
 			float truncation = 1.0 - exp( - 0.5 * thetaMax * thetaMax / ( sigma * sigma ) );
 
@@ -4200,7 +4181,6 @@ void main() {
 
 			for ( int i = 0; i < SAMPLES; i ++ ) {
 
-				// Stratified inverse-CDF sampling of the Gaussian, placed on a golden-angle spiral.
 				float stratum = ( float( i ) + 0.5 ) / float( SAMPLES );
 				float theta = sigma * sqrt( - 2.0 * log( 1.0 - stratum * truncation ) );
 				float phi = float( i ) * GOLDEN_ANGLE;
@@ -4208,7 +4188,6 @@ void main() {
 				vec3 offset = cos( phi ) * tangent + sin( phi ) * bitangent;
 				vec3 sampleDirection = cos( theta ) * outputDirection + sin( theta ) * offset;
 
-				// Correct the planar sample density to solid angle.
 				float weight = sin( theta ) / theta;
 
 				accumColor += weight * textureLod( envMap, sampleDirection, 0.0 ).rgb;
