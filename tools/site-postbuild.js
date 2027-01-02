@@ -125,6 +125,20 @@ let looked = 0;
 })(dist);
 console.log("POSTBUILD: family look on", looked, "pages");
 
+// Disclosed italki partner card (approved programme) on the home page and the Mandarin and French pages.
+const italki = n => '<aside class="lp-tutor" style="max-width:720px;margin:16px auto;padding:16px 18px;border:1px solid var(--line,#26324a);border-radius:18px;text-align:center;box-sizing:border-box"><b style="font-size:1.1rem">Practise with a real ' + n + 'teacher</b><p style="margin:6px 0 12px;opacity:.8">Book 1-to-1 lessons on italki when you are ready to use what you have learned in conversation.</p><a href="https://www.italki.com/affshare?ref=af34057391" target="_blank" rel="sponsored nofollow noopener" style="display:inline-block;padding:12px 22px;border-radius:999px;background:linear-gradient(180deg,#ffd36e,#f08a0a);color:#0a0f1a;font-weight:700;text-decoration:none">Find a teacher on italki</a><p style="font-size:12px;opacity:.7;margin:10px 0 0">Partner link. LanguagePath may earn a commission if you book, at no extra cost to you.</p></aside>';
+let tutors = 0;
+for (const [f, n] of [["index.html", ""], ["mandarin.html", "Mandarin "], ["mandarin/index.html", "Mandarin "], ["mandarin-trainer/index.html", "Mandarin "], ["french.html", "French "], ["french/index.html", "French "]]) {
+  if (!has(f)) continue;
+  const h = read(f);
+  if (h.includes('<aside class="lp-tutor"') && f !== "index.html") continue;
+  if (h.includes("Find a teacher on italki")) continue;
+  const mark = f === "index.html" ? '<div id="voyageHub"' : (h.includes("<footer") ? "<footer" : "</body>");
+  if (!h.includes(mark)) { console.log("POSTBUILD: italki marker missing in", f); continue; }
+  write(f, h.replace(mark, () => italki(n) + mark)); tutors++;
+}
+console.log("POSTBUILD: italki card on", tutors, "pages");
+
 const headers = "/*\n  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests\n";
 write("_headers", (has("_headers") ? read("_headers") + "\n" : "") + headers);
 console.log("POSTBUILD: analytics added to", added, "static pages; TEF grader", process.env.LP_TEF_LIVE === "1" ? "live" : "held");
