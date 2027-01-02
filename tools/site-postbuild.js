@@ -139,6 +139,50 @@ for (const [f, n] of [["index.html", ""], ["mandarin.html", "Mandarin "], ["mand
 }
 console.log("POSTBUILD: italki card on", tutors, "pages");
 
+// Internal links: home to every language hub and travel page, hubs to their own pages, related pages to each other.
+(function () {
+  const paths = [...read("sitemap.xml").matchAll(/<loc>https:\/\/languagepath\.org(\/[^<]*)<\/loc>/g)].map(m => m[1].replace(/\/+$/, "") || "/");
+  const file = p => (p === "/" ? ["index.html"] : [p.slice(1) + ".html", p.slice(1) + "/index.html"]).find(has);
+  const name = p => p === "/tr" ? "Turkish" : p.split("/").pop().split("-").map(w => w.length < 3 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(" ");
+  const seg = p => p.split("/")[1] || "";
+  const hubs = paths.filter(p => /^\/[^/]+\/lessons$/.test(p)).map(p => "/" + seg(p)).filter(h => paths.includes(h));
+  const cities = paths.filter(p => /^\/travel\/[^/]+\/[^/]+$/.test(p));
+  const chip = (p, label) => '<a href="' + p + '" style="display:inline-block;margin:4px;padding:9px 14px;border:1px solid #26324a;border-radius:999px;color:inherit;text-decoration:none;font-size:14px">' + label + "</a>";
+  const group = (title, list) => list.length ? '<h2 style="font-size:1.1rem;margin:14px 0 8px">' + title + "</h2><div>" + list.join("") + "</div>" : "";
+  let pages = 0, links = 0;
+  for (const p of paths) {
+    const f = file(p);
+    if (!f) continue;
+    let h = read(f);
+    if (h.includes('class="lp-links"')) continue;
+    // Travel pages had the footer above the page content; move it to the end of <main>.
+    if (p.startsWith("/travel")) {
+      const a = h.indexOf("<footer"), b = h.indexOf("</footer>", a) + 9, end = h.lastIndexOf("</main>");
+      if (a >= 0 && b > 9 && end > b) { h = h.slice(0, a) + h.slice(b, end) + h.slice(a, b) + h.slice(end); write(f, h); }
+    }
+    const linked = new Set([...h.matchAll(/<a\b[^>]*?\shref="(?:https:\/\/languagepath\.org)?(\/[^"#?]*)/g)].map(m => m[1].replace(/\/+$/, "") || "/"));
+    const need = q => q !== p && !linked.has(q);
+    let html = "";
+    if (p === "/") {
+      html = group("Learn a language", hubs.filter(need).map(q => chip(q, name(q)))) + group("Phrases for your trip", cities.filter(need).map(q => chip(q, name(q))));
+    } else if (hubs.includes(p)) {
+      html = group("More " + name(p), paths.filter(q => q.startsWith(p + "/") && need(q)).map(q => chip(q, name(q))));
+    } else if (hubs.includes("/" + seg(p))) {
+      const hub = "/" + seg(p);
+      html = group("More " + name(hub), [hub, ...paths.filter(q => q.startsWith(hub + "/"))].filter(need).slice(0, 12).map(q => chip(q, q === hub ? name(hub) + " home" : name(q))));
+    } else if (cities.includes(p)) {
+      const same = p.split("/").slice(0, 3).join("/") + "/";
+      html = group("Phrases for other cities", [...cities].sort((a, b) => b.startsWith(same) - a.startsWith(same)).filter(need).map(q => chip(q, name(q))));
+    }
+    if (!html) continue;
+    const nav = '<section class="lp-links" role="navigation" aria-label="Related pages" style="display:block;width:100%;max-width:900px;margin:24px auto;padding:0 16px;text-align:center;box-sizing:border-box">' + html + "</section>";
+    const at = h.includes("<footer") ? h.lastIndexOf("<footer") : h.lastIndexOf("</body>");
+    if (at < 0) continue;
+    write(f, h.slice(0, at) + nav + h.slice(at)); pages++; links += (nav.match(/<a /g) || []).length;
+  }
+  console.log("POSTBUILD: internal links added:", links, "on", pages, "pages");
+})();
+
 const headers = "/*\n  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests\n";
 write("_headers", (has("_headers") ? read("_headers") + "\n" : "") + headers);
 console.log("POSTBUILD: analytics added to", added, "static pages; TEF grader", process.env.LP_TEF_LIVE === "1" ? "live" : "held");
