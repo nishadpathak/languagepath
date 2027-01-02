@@ -183,6 +183,17 @@ console.log("POSTBUILD: italki card on", tutors, "pages");
   console.log("POSTBUILD: internal links added:", links, "on", pages, "pages");
 })();
 
+// TEF/TCF grader: new $29 subscriptions are paused while the owner decides keep, change or hide.
+// Free sample, licence keys and restore keep working. Delete this block to restore the button.
+if (has("tef-grader/index.html")) {
+  const h = read("tef-grader/index.html");
+  const out = h.replace(/(["'`])https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+\1/g, '""').replace(">Subscriptions open soon.<", ">New subscriptions are paused for now. Existing licence keys keep working.<");
+  if (/buy\.stripe\.com\/\w/.test(out) || !out.includes("paused for now")) throw new Error("TEF pause did not apply");
+  write("tef-grader/index.html", out);
+  if (has("pro-config.js")) write("pro-config.js", read("pro-config.js").replace(/,?\s*tef_grader_monthly:\s*"[^"]*"/g, ""));
+  console.log("POSTBUILD: TEF subscribe button paused");
+}
+
 const headers = "/*\n  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests\n";
 write("_headers", (has("_headers") ? read("_headers") + "\n" : "") + headers);
 console.log("POSTBUILD: analytics added to", added, "static pages; TEF grader", process.env.LP_TEF_LIVE === "1" ? "live" : "held");
