@@ -84,7 +84,7 @@
 
   <section class="card" id="access" aria-label="Access">
     <h2>Access</h2>
-    <p id="accState">You can try <strong>one free sample grading</strong>. Unlimited grading is part of the TEF/TCF practice grader add-on: <strong>$29 per month</strong>, cancel any time by email.</p>
+    <p id="accState">You can try <strong>one free sample grading</strong>. Ongoing grading is part of the TEF/TCF practice grader add-on: <strong>$29 per month</strong>, cancel any time by email. Daily capacity limits apply.</p>
     <p id="buyWrap" hidden><a class="btn pri" id="buy" href="#" rel="nofollow">Subscribe — $29/month</a></p>
     <p id="soon" class="muted">Subscriptions open soon.</p>
     <label for="lic">Already subscribed? Paste your licence key</label>
@@ -130,7 +130,7 @@ $("mic").onclick=()=>{if(!SR){$("micMsg").textContent="Speech recognition isn't 
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function md(t){return esc(t).split(/\n/).map(l=>/^##\s+/.test(l)?"<h2>"+l.replace(/^##\s+/,"")+"</h2>":/^\s*[-*]\s+/.test(l)?"<li>"+l.replace(/^\s*[-*]\s+/,"")+"</li>":l.trim()?"<p>"+l+"</p>":"").join("").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
 function access(){const k=get(LK);$("lic").value=k;
- $("accState").innerHTML=k?"✓ Licence key saved in this browser: unlimited practice grading.":get(SK)?"Your free sample grading has been used. Unlimited grading: <strong>$29 per month</strong>, cancel any time by email.":"You can try <strong>one free sample grading</strong>. Unlimited grading is part of the TEF/TCF practice grader add-on: <strong>$29 per month</strong>, cancel any time by email.";
+ $("accState").innerHTML=k?"✓ Licence key saved in this browser: subscriber grading.":get(SK)?"Your free sample grading has been used. Ongoing grading: <strong>$29 per month</strong>, cancel any time by email.":"You can try <strong>one free sample grading</strong>. Ongoing grading is part of the TEF/TCF practice grader add-on: <strong>$29 per month</strong>, cancel any time by email.";
  if(TEF_GRADER_LINK){$("buy").href=TEF_GRADER_LINK;$("buyWrap").hidden=false;$("soon").hidden=true}else{$("buyWrap").hidden=true;$("soon").hidden=false}}
 $("saveLic").onclick=async()=>{const k=$("lic").value.trim();if(!k)return;$("status").textContent="Checking key…";
  try{const r=await fetch("/.netlify/functions/verify-license",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:k})});const j=await r.json().catch(()=>({}));
