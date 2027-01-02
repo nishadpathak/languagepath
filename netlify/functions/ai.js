@@ -1,7 +1,25 @@
 // LanguagePath AI proxy (Netlify Function v2 — Web Standard Request/Response).
 // Keeps the LLM API key server-side so it is never exposed in the public JS bundle.
 // Client sends an Anthropic-shaped request; we translate to OpenRouter and back.
+// Free models only, with a daily cap so free practice cannot use up the requests the paid grader needs.
 // Env vars (set in Netlify — never commit): OPENROUTER_API_KEY, AI_MODEL.
+
+import { getStore } from "@netlify/blobs";
+import { chat } from "./lib/ai.mjs";
+
+const DAILY_PRACTICE = 30, MAX_INPUT = 20000, MAX_OUT = 1600;
+
+// Best-effort counter (UTC day). If storage fails, practice still works.
+async function underDailyCap() {
+  try {
+    const store = getStore({ name: "lp-ai-usage", consistency: "strong" });
+    const day = new Date().toISOString().slice(0, 10);
+    const used = (await store.get(day, { type: "json" }))?.n || 0;
+    if (used >= DAILY_PRACTICE) return false;
+    await store.setJSON(day, { n: used + 1 });
+  } catch (e) {}
+  return true;
+}
 
 export default async function handler(req, context) {
   if (req.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
@@ -12,7 +30,6 @@ export default async function handler(req, context) {
   const key = process.env.OPENROUTER_API_KEY || process.env.AI_API_KEY;
   if (!key) return Response.json({ error: { message: "AI is temporarily unavailable." } }, { status: 500 });
 
-  const model = process.env.AI_MODEL || "openai/gpt-4o-mini";
   const messages = [];
   const ctx = typeof body.context === "string" && body.context.trim() ? body.context : "";
   let sys = body.system || "";
@@ -25,16 +42,14 @@ export default async function handler(req, context) {
   if (sys) messages.push({ role: "system", content: sys });
   (body.messages || []).forEach(m => messages.push({ role: m.role, content: typeof m.content === "string" ? m.content : JSON.stringify(m.content) }));
 
+  if (JSON.stringify(messages).length > MAX_INPUT) return Response.json({ error: { message: "That message is too long." } }, { status: 413 });
+  if (!(await underDailyCap())) return Response.json({ error: { message: "AI practice has reached today's limit. Please try again tomorrow." } }, { status: 429 });
+
   try {
-    const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: "Bearer " + key },
-      body: JSON.stringify({ model, messages, max_tokens: body.max_tokens || 400 }),
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) return Response.json({ error: { message: (data.error && data.error.message) || "AI request failed" } }, { status: r.status });
-    const text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "";
-    return Response.json({ content: [{ type: "text", text }] });
+    const maxTokens = Math.min(Math.max(Number(body.max_tokens) || 400, 1), MAX_OUT);
+    const out = await chat(key, messages, maxTokens);
+    if (!out.ok) return Response.json({ error: { message: "AI practice is temporarily unavailable." } }, { status: out.status === 429 ? 429 : 502 });
+    return Response.json({ content: [{ type: "text", text: out.text }] });
   } catch (e) {
     return Response.json({ error: { message: "AI practice is temporarily unavailable." } }, { status: 500 });
   }
