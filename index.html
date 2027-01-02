@@ -8883,7 +8883,7 @@ function bridgeCache(){try{return JSON.parse(localStorage.getItem(BRIDGE_CACHE_L
 async function anthropicCall(body){
   if(!aiOn())throw new Error("AI features are coming soon.");
   const res=await fetch(AI_ENDPOINT,{method:"POST",
-    headers:{"content-type":"application/json"},
+    headers:Object.assign({"content-type":"application/json"},lpIsPro()?{"x-lp-key":localStorage.getItem("lp_pro_license")}:{}),
     body:JSON.stringify(Object.assign({model:"claude-opus-4-8"},body))});
   if(!res.ok){ let m="HTTP "+res.status; try{const j=await res.json(); const r=j.error&&j.error.message?j.error.message:""; if(r)m=r;}catch(e){}
     try{ if(window.console&&console.warn) console.warn("[LanguagePath AI]", m); }catch(e){}
