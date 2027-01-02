@@ -1,13 +1,13 @@
 // POST /.netlify/functions/tef-grade {mode:"ecrite"|"orale", task, text, key?}
 // TEF/TCF practice grader (paid add-on, $29/mo). Practice feedback only: never an official TEF/TCF score or CLB/NCLC result.
-// Access: a valid, unexpired "tef" licence key, or one free sample per visitor (hashed IP, 30 days, Netlify Blobs).
+// Access: a valid, unexpired "tef" licence key (daily cap per licence), or one free sample per visitor (hashed IP, 30 days, Netlify Blobs).
 import crypto from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { readLicense } from "./lib/license.mjs";
 import { getSession } from "./lib/store.mjs";
 import { chat } from "./lib/ai.mjs";
 
-const SAMPLE_TTL = 30 * 86400, MAX_CHARS = 6000;
+const SAMPLE_TTL = 30 * 86400, MAX_CHARS = 6000, DAILY_PER_LICENCE = 20;
 const now = () => Math.floor(Date.now() / 1000);
 
 async function licensed(key) {
@@ -29,6 +29,20 @@ async function freeSample(req, context) {
   const prev = await store.get(id, { type: "json" }).catch(() => null);
   if (prev && prev.t > now() - SAMPLE_TTL) return null;
   return () => store.setJSON(id, { t: now() }).catch(() => {});
+}
+
+// Daily cap per licence (UTC day), so a shared or scripted key cannot use up the model budget.
+// Returns a function that counts one grading, or null if today's cap is reached. Counted only on success.
+async function licenceUse(key) {
+  let p = null; try { p = readLicense(key); } catch (e) {}
+  const id = crypto.createHash("sha256").update(String((p && p.sid) || key)).digest("hex").slice(0, 32);
+  const day = new Date().toISOString().slice(0, 10);
+  try {
+    const store = getStore({ name: "lp-tef-usage", consistency: "strong" });
+    const used = (await store.get(day + ":" + id, { type: "json" }))?.n || 0;
+    if (used >= DAILY_PER_LICENCE) return null;
+    return () => store.setJSON(day + ":" + id, { n: used + 1 }).catch(() => {});
+  } catch (e) { return () => {}; }
 }
 
 const SYSTEM = `You are a strict but encouraging French examiner-style tutor giving PRACTICE feedback for TEF Canada / TCF Canada preparation.
@@ -61,7 +75,10 @@ export default async function handler(req, context) {
 
   const paid = await licensed(String(b.key || ""));
   let sample = false, markUsed = null;
-  if (!paid) {
+  if (paid) {
+    markUsed = await licenceUse(String(b.key));
+    if (!markUsed) return Response.json({ error: "You have reached today's grading limit. It resets at midnight UTC." }, { status: 429 });
+  } else {
     try { markUsed = await freeSample(req, context); } catch (e) { markUsed = null; }
     sample = !!markUsed;
     if (!sample) return Response.json({ error: "Your free sample grading has been used. Subscribe or restore your licence key to keep practising.", gated: true }, { status: 402 });

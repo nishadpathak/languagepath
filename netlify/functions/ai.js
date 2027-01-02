@@ -1,24 +1,32 @@
 // LanguagePath AI proxy (Netlify Function v2 — Web Standard Request/Response).
 // Keeps the LLM API key server-side so it is never exposed in the public JS bundle.
 // Client sends an Anthropic-shaped request; we translate to OpenRouter and back.
-// Free models only, with a daily cap so free practice cannot use up the requests the paid grader needs.
+// Free models only, with a site-wide daily cap so free practice cannot use up the requests the paid grader needs,
+// and a per-visitor daily cap (hashed IP) so one visitor cannot use up the whole day.
 // Env vars (set in Netlify — never commit): OPENROUTER_API_KEY, AI_MODEL.
 
+import crypto from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { chat } from "./lib/ai.mjs";
 
-const DAILY_PRACTICE = 30, MAX_INPUT = 20000, MAX_OUT = 1600;
+const DAILY_PRACTICE = 30, DAILY_PER_VISITOR = 10, MAX_INPUT = 20000, MAX_OUT = 1600;
 
-// Best-effort counter (UTC day). If storage fails, practice still works.
-async function underDailyCap() {
+// Best-effort counters (UTC day). If storage fails, practice still works.
+// Returns null when allowed, otherwise the message to show.
+async function overCap(req, context) {
   try {
     const store = getStore({ name: "lp-ai-usage", consistency: "strong" });
     const day = new Date().toISOString().slice(0, 10);
+    const ip = (context && context.ip) || req.headers.get("x-nf-client-connection-ip") || "unknown";
+    const who = day + ":" + crypto.createHmac("sha256", process.env.LICENSE_SECRET || "lp").update("ai:" + ip).digest("hex").slice(0, 32);
+    const mine = (await store.get(who, { type: "json" }))?.n || 0;
+    if (mine >= DAILY_PER_VISITOR) return "You have used today's free AI practice. Please come back tomorrow.";
     const used = (await store.get(day, { type: "json" }))?.n || 0;
-    if (used >= DAILY_PRACTICE) return false;
+    if (used >= DAILY_PRACTICE) return "AI practice has reached today's limit. Please try again tomorrow.";
+    await store.setJSON(who, { n: mine + 1 });
     await store.setJSON(day, { n: used + 1 });
   } catch (e) {}
-  return true;
+  return null;
 }
 
 export default async function handler(req, context) {
@@ -43,7 +51,8 @@ export default async function handler(req, context) {
   (body.messages || []).forEach(m => messages.push({ role: m.role, content: typeof m.content === "string" ? m.content : JSON.stringify(m.content) }));
 
   if (JSON.stringify(messages).length > MAX_INPUT) return Response.json({ error: { message: "That message is too long." } }, { status: 413 });
-  if (!(await underDailyCap())) return Response.json({ error: { message: "AI practice has reached today's limit. Please try again tomorrow." } }, { status: 429 });
+  const capped = await overCap(req, context);
+  if (capped) return Response.json({ error: { message: capped } }, { status: 429 });
 
   try {
     const maxTokens = Math.min(Math.max(Number(body.max_tokens) || 400, 1), MAX_OUT);
