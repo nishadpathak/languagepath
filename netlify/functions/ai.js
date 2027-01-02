@@ -3,13 +3,25 @@
 // Client sends an Anthropic-shaped request; we translate to OpenRouter and back.
 // Free models only, with a site-wide daily cap so free practice cannot use up the requests the paid grader needs,
 // and a per-visitor daily cap (hashed IP) so one visitor cannot use up the whole day.
+// A valid Pro licence key (x-lp-key) gets its own daily cap instead, matching what pro.html sells.
 // Env vars (set in Netlify — never commit): OPENROUTER_API_KEY, AI_MODEL.
 
 import crypto from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { chat } from "./lib/ai.mjs";
+import { readLicense } from "./lib/license.mjs";
+import { getSession } from "./lib/store.mjs";
 
-const DAILY_PRACTICE = 30, DAILY_PER_VISITOR = 10, MAX_INPUT = 20000, MAX_OUT = 1600;
+const DAILY_PRACTICE = 30, DAILY_PER_VISITOR = 10, DAILY_PRO = 100, MAX_INPUT = 20000, MAX_OUT = 1600;
+
+// Returns the purchase id for a valid, unexpired Pro key, otherwise null.
+async function proLicence(key) {
+  let p = null; try { p = readLicense(key); } catch (e) {}
+  if (!p || p.kind !== "pro") return null;
+  let rec = null; try { rec = p.sid && await getSession(p.sid); } catch (e) {}
+  const exp = rec ? rec.expiry : p.exp;
+  return exp && exp > Date.now() / 1000 ? String(p.sid || key) : null;
+}
 
 // Best-effort counters (UTC day). If storage fails, practice still works.
 // Returns null when allowed, otherwise the message to show.
@@ -17,6 +29,14 @@ async function overCap(req, context) {
   try {
     const store = getStore({ name: "lp-ai-usage", consistency: "strong" });
     const day = new Date().toISOString().slice(0, 10);
+    const pro = await proLicence(req.headers.get("x-lp-key") || "");
+    if (pro) {
+      const k = day + ":pro:" + crypto.createHash("sha256").update(pro).digest("hex").slice(0, 32);
+      const n = (await store.get(k, { type: "json" }))?.n || 0;
+      if (n >= DAILY_PRO) return "You have reached today's AI practice limit. It resets at midnight UTC.";
+      await store.setJSON(k, { n: n + 1 });
+      return null;
+    }
     const ip = (context && context.ip) || req.headers.get("x-nf-client-connection-ip") || "unknown";
     const who = day + ":" + crypto.createHmac("sha256", process.env.LICENSE_SECRET || "lp").update("ai:" + ip).digest("hex").slice(0, 32);
     const mine = (await store.get(who, { type: "json" }))?.n || 0;
